@@ -14,7 +14,7 @@
     {{-- Font động theo ngôn ngữ --}}
     <link href="https://fonts.googleapis.com/css2?family={{ $langConfig['font'] }}&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-    <link href="{{ asset('css/style.css') }}" rel="stylesheet">
+    <link href="{{ asset('css/style.css') }}?v={{ filemtime(public_path('css/style.css')) }}" rel="stylesheet">
     <style>
         body { font-family: {!! $langConfig['font_family'] !!}; }
     </style>
