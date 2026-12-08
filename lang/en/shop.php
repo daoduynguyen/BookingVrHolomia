@@ -31,4 +31,9 @@ return [
     'login_to_save_favorite' => 'Please log in to save to favorites!',
     'login_now'         => 'Login Now',
     'added_to_favorite' => 'Added to favorites',
+    'picker_title' => 'Choose your VR game',
+    'picker_hint' => 'Each session lasts 30 minutes, including equipment guidance.',
+    'default_desc' => 'An immersive virtual reality experience with a guide.',
+    'add_to_cart' => 'Add to cart',
+    'removed_from_favorite' => 'Removed from favorites',
 ];

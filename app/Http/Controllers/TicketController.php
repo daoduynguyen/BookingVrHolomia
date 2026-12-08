@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\Category;
 use App\Models\Location;
 use App\Models\Ticket;
 use App\Models\Booking;
@@ -58,11 +59,20 @@ class TicketController extends Controller
             $query->where('name', 'like', '%' . $request->keyword . '%');
         }
 
+        if ($request->filled('category')) {
+            $query->where('category_id', $request->category);
+        }
+
+        $categories = Category::whereHas('tickets', fn ($q) => $q->whereIn('status', ['active', 'maintenance']))
+            ->orderBy('name')
+            ->get();
+
+        // 12 chia hết cho cả lưới 2, 3 và 4 cột
         $tickets = $query->orderBy('play_count', 'desc')
-            ->paginate(9)
+            ->paginate(12)
             ->appends($request->query());
 
-        return view('shop', compact('tickets', 'locationName'));
+        return view('shop', compact('tickets', 'locationName', 'categories'));
     }
 
 

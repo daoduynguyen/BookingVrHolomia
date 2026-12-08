@@ -366,7 +366,7 @@
                                 {{-- Cỡ chữ --}}
                                 <h6 class="fw-bold text-uppercase mb-2" style="font-size:0.8rem; color:var(--text-secondary);">
                                     Cỡ chữ — <span id="fontsize-label" class="text-primary fw-bold">
-                                        {{ $ui['font_size'] ?? '15' }}px
+                                        {{ $ui['font_size'] ?? '16' }}px
                                     </span>
                                 </h6>
                                 <div class="mb-4">
@@ -374,7 +374,7 @@
                                         <span style="font-size:0.75rem; color:var(--text-muted); min-width:24px;">A</span>
                                         <input type="range" id="fontsize-slider"
                                                min="12" max="32" step="1"
-                                               value="{{ is_numeric($ui['font_size'] ?? '') ? ($ui['font_size'] ?? 15) : 15 }}"
+                                               value="{{ is_numeric($ui['font_size'] ?? '') ? ($ui['font_size'] ?? 16) : 16 }}"
                                                class="form-range flex-grow-1"
                                                oninput="onFontSizeSlider(this.value)"
                                                style="accent-color: var(--primary);">
@@ -386,7 +386,7 @@
                                         <span>24px</span>
                                         <span>32px</span>
                                     </div>
-                                    <input type="hidden" name="font_size" id="inp-fontsize" value="{{ is_numeric($ui['font_size'] ?? '') ? ($ui['font_size'] ?? 15) : 15 }}">
+                                    <input type="hidden" name="font_size" id="inp-fontsize" value="{{ is_numeric($ui['font_size'] ?? '') ? ($ui['font_size'] ?? 16) : 16 }}">
                                 </div>
 
                                 <div class="text-end">
@@ -903,7 +903,7 @@
         const settings = {
             theme:        '{{ $ui["theme"]         ?? "light" }}',
             font:         '{{ $ui["font"]           ?? "Be Vietnam Pro" }}',
-            fontSize:     '{{ is_numeric($ui["font_size"] ?? "") ? ($ui["font_size"] ?? 15) : 15 }}',
+            fontSize:     '{{ is_numeric($ui["font_size"] ?? "") ? ($ui["font_size"] ?? 16) : 16 }}',
             color:        '{{ $ui["primary_color"]  ?? "#1e88e5" }}',
             highContrast: {{ ($ui["high_contrast"]  ?? false) ? 'true' : 'false' }},
             reduceMotion: {{ ($ui["reduce_motion"]  ?? false) ? 'true' : 'false' }},
@@ -928,7 +928,7 @@
             body.style.fontFamily = `'${s.font}', sans-serif`;
 
             // --- FONT SIZE (px trực tiếp) ---
-            const baseSize = parseInt(s.fontSize) || 15;
+            const baseSize = parseInt(s.fontSize) || 16;
             html.style.fontSize = s.largeText ? (baseSize * 1.1) + 'px' : baseSize + 'px';
 
             // --- PRIMARY COLOR ---

@@ -40,9 +40,18 @@
         }
         .slot-action-overlay .btn { padding: 2px 4px; line-height: 1; margin: 0 2px; }
         .slot-action-overlay .btn:hover { transform: scale(1.1); color: #fff !important; }
+        /* Admin uses a light canvas; keep card headings readable against it. */
+        .admin-slots-page .card h5.text-primary,
+        .admin-slots-page .modal-title.text-primary {
+            color: #1d4ed8 !important;
+        }
+        .admin-slots-page .card-header h5,
+        .admin-slots-page .card-header h5 i {
+            color: #1d4ed8 !important;
+        }
     </style>
 
-    <div class="container-fluid">
+    <div class="container-fluid admin-slots-page">
         @if(session('success'))
             <div class="alert alert-success bg-success text-dark border-0">{{ session('success') }}</div>
         @endif
@@ -254,8 +263,9 @@
                                     <input type="text" name="end_time" class="form-control bg-light text-dark border-light time-picker" required value="{{ \Carbon\Carbon::parse($slot->end_time)->format('H:i') }}">
                                 </div>
                                 <div class="col-12">
-                                    <label class="form-label text-secondary small">Sức chứa tối đa</label>
-                                    <input type="number" name="capacity" class="form-control bg-light text-dark border-light" required min="{{ $slot->booked_count > 0 ? $slot->booked_count : 1 }}" value="{{ $slot->capacity }}">
+                                    <label class="form-label text-secondary small">Sức chứa theo kho thiết bị</label>
+                                    <input type="number" name="capacity" class="form-control bg-light text-dark border-light" required min="{{ $slot->booked_count > 0 ? $slot->booked_count : 1 }}" value="{{ max($slot->booked_count, (int) ($ticket->locations->first()->total_devices ?? 20), 1) }}" readonly>
+                                    <small class="text-info"><i class="bi bi-box-seam me-1"></i> Đồng bộ theo kho thiết bị của cơ sở.</small>
                                     @if($slot->booked_count > 0)
                                         <small class="text-warning">Đã có {{ $slot->booked_count }} người đặt. Sức chứa không được nhỏ hơn số này.</small>
                                     @endif
@@ -295,8 +305,9 @@
                                     <input type="text" name="end_time" class="form-control bg-light text-dark border-light time-picker" required>
                                 </div>
                                 <div class="col-12">
-                                    <label class="form-label text-secondary small">Sức chứa tối đa</label>
-                                    <input type="number" name="capacity" class="form-control bg-light text-dark border-light" required min="1" value="15">
+                                    <label class="form-label text-secondary small">Sức chứa theo kho thiết bị</label>
+                                    <input type="number" name="capacity" class="form-control bg-light text-dark border-light" required min="1" value="{{ max(1, (int) ($ticket->locations->first()->total_devices ?? 20)) }}" readonly>
+                                    <small class="text-info"><i class="bi bi-box-seam me-1"></i> Tự động lấy theo kho của {{ $ticket->locations->first()->name ?? 'cơ sở' }}. Cập nhật tại mục Cơ sở.</small>
                                 </div>
                             </div>
                         </div>

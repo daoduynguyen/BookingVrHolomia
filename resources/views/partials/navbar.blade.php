@@ -1,9 +1,12 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/flag-icon-css/7.2.3/css/flag-icons.min.css">
 <style>
     .holomia-navbar {
-        background: linear-gradient(90deg, #0d1b3e 0%, #0a2a6e 55%, #1565c0 100%);
-        box-shadow: 0 4px 24px rgba(13, 27, 62, 0.45);
-        padding: 1rem 0;
+        background: rgba(11, 15, 25, 0.92);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+        min-height: 72px;
+        padding: .5rem 0;
         position: sticky;
         top: 0;
         z-index: 1030;
@@ -21,14 +24,13 @@
     }
 
     .holomia-navbar .nav-link {
-        color: rgba(255,255,255,0.78) !important;
-        font-weight: 600;
-        font-size: 0.95rem;
-        text-transform: uppercase;
-        letter-spacing: 0.7px;
-        padding: 0.65rem 1.1rem !important;
-        border-radius: 9px;
-        transition: all 0.22s ease;
+        color: #cbd5e1 !important;
+        font-weight: 500;
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+        padding: .25rem 0 !important;
+        border-bottom: 2px solid transparent;
+        transition: color .15s ease, border-color .15s ease;
         position: relative;
         white-space: nowrap; /* không xuống dòng */
     }
@@ -43,30 +45,18 @@
 
     .holomia-navbar .nav-link:hover {
         color: #ffffff !important;
-        background: rgba(255,255,255,0.12);
+        border-bottom-color: rgba(255,255,255,0.3);
     }
 
     .holomia-navbar .nav-link.active {
-        color: #38bdf8 !important;
-        background: rgba(56, 189, 248, 0.16);
-    }
-
-    .holomia-navbar .nav-link.active::after {
-        content: '';
-        position: absolute;
-        bottom: 3px;
-        left: 20%;
-        width: 60%;
-        height: 2px;
-        background: #38bdf8;
-        border-radius: 2px;
-        box-shadow: 0 0 8px rgba(56,189,248,0.8);
+        color: #00e5ff !important;
+        border-bottom-color: #00e5ff;
     }
 
     /* Dropdown */
     .holomia-navbar .dropdown-menu {
-        background: #0f2252 !important;
-        border: 1px solid rgba(56,189,248,0.2) !important;
+        background: #111827 !important;
+        border: 1px solid rgba(255,255,255,0.12) !important;
         border-radius: 12px !important;
         box-shadow: 0 8px 32px rgba(13,27,62,0.5) !important;
         padding: 0.5rem !important;
@@ -74,22 +64,22 @@
     }
 
     .holomia-navbar .dropdown-item {
-        color: rgba(255,255,255,0.8) !important;
+        color: #cbd5e1 !important;
         border-radius: 8px !important;
-        font-size: 0.9rem !important;
+        font-size: 0.875rem !important;
         font-weight: 500 !important;
         padding: 0.6rem 1rem !important;
         transition: all 0.2s !important;
     }
 
     .holomia-navbar .dropdown-item:hover {
-        background: rgba(56,189,248,0.15) !important;
-        color: #38bdf8 !important;
+        background: rgba(0,229,255,0.12) !important;
+        color: #00e5ff !important;
         transform: translateX(4px);
     }
 
     .holomia-navbar .dropdown-header {
-        color: #38bdf8 !important;
+        color: #00e5ff !important;
         font-size: 0.78rem;
         text-transform: uppercase;
         letter-spacing: 1px;
@@ -114,17 +104,19 @@
 
     /* User button */
     .holomia-navbar .btn-user {
-        background: rgba(255,255,255,0.1);
-        border: 1.5px solid rgba(56,189,248,0.45);
+        background: transparent;
+        border: 1px solid rgba(255,255,255,0.15);
         color: #ffffff;
-        border-radius: 999px;
-        padding: 0.5rem 1.3rem;
+        border-radius: 8px;
+        padding: .625rem 1.25rem;
         font-weight: 600;
-        font-size: 0.92rem;
-        transition: all 0.25s;
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+        white-space: nowrap;
+        transition: background .15s, border-color .15s;
         display: flex;
         align-items: center;
-        gap: 9px;
+        gap: .5rem;
         text-decoration: none;
     }
    .holomia-navbar .btn-user:hover {
@@ -136,8 +128,8 @@
 
     /* User dropdown */
     .holomia-navbar .dropdown-menu-user {
-        background: #0f2252;
-        border: 1px solid rgba(56,189,248,0.2);
+        background: #111827;
+        border: 1px solid rgba(255,255,255,0.12);
         border-radius: 12px;
         box-shadow: 0 8px 32px rgba(13,27,62,0.5);
         padding: 0.5rem;
@@ -146,7 +138,7 @@
     .holomia-navbar .dropdown-menu-user .dropdown-item {
         color: rgba(255,255,255,0.8);
         border-radius: 8px;
-        font-size: 0.9rem;
+        font-size: 0.875rem;
         transition: all 0.2s;
     }
     .holomia-navbar .dropdown-menu-user .dropdown-item:hover {
@@ -199,8 +191,8 @@
             <span class="navbar-toggler-icon"></span>
         </button>
 
-        <div class="collapse navbar-collapse justify-content-center" id="navbarNav">
-            <ul class="navbar-nav align-items-center gap-1">
+        <div class="collapse navbar-collapse justify-content-between" id="navbarNav">
+            <ul class="navbar-nav align-items-center gap-lg-4 gap-2 mx-lg-auto">
                 <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}"
                         href="{{ route('home') }}">{{ __('navbar.home') }}</a>
@@ -270,7 +262,7 @@
                             <img src="{{ Auth::user()->avatar }}" class="rounded-circle"
                                 style="width:28px; height:28px; object-fit:cover;">
                         @else
-                            <i class="bi bi-person-circle fs-5"></i>
+                            <i class="bi bi-person-circle"></i>
                         @endif
                         {{ __('navbar.hi') }}, {{ last(explode(' ', Auth::user()->name)) }}
                     </a>
@@ -315,7 +307,7 @@
     const serverSettings = {
         theme:        '{{ $ui["theme"] ?? "light" }}',
         font:         '{{ $ui["font"] ?? "Be Vietnam Pro" }}',
-        fontSize:     '{{ is_numeric($ui["font_size"] ?? "") ? ($ui["font_size"] ?? 15) : 15 }}',
+        fontSize:     '{{ is_numeric($ui["font_size"] ?? "") ? ($ui["font_size"] ?? 16) : 16 }}',
         color:        '{{ $ui["primary_color"] ?? "#1e88e5" }}',
         highContrast: {{ ($ui["high_contrast"] ?? false) ? 'true' : 'false' }},
         reduceMotion: {{ ($ui["reduce_motion"] ?? false) ? 'true' : 'false' }},
@@ -345,7 +337,7 @@
         if (s.font) body.style.fontFamily = `'${s.font}', sans-serif`;
 
         // Cỡ chữ (px trực tiếp)
-        const baseSize = parseInt(s.fontSize) || 15;
+        const baseSize = parseInt(s.fontSize) || 16;
         html.style.fontSize = s.largeText ? (baseSize * 1.1) + 'px' : baseSize + 'px';
 
         // Màu chủ đạo

@@ -23,6 +23,7 @@ class ProfileController extends Controller
         Order::with('slot')
             ->where('user_id', $userId)
             ->whereIn('status', ['paid', 'pending'])
+            ->whereNull('checkin_at')
             ->get()
             ->each(function ($o) use ($now) {
                 /** @var \App\Models\Order $o */
@@ -30,7 +31,7 @@ class ProfileController extends Controller
                     $playTime = Carbon::parse(
                         Carbon::parse($o->booking_date)->format('Y-m-d') . ' ' . $o->slot->start_time
                     );
-                    if ($now->greaterThan($playTime)) {
+                    if ($now->greaterThan($playTime->addMinutes(15))) {
                         $o->status = 'expired';
                         $o->save();
                     }

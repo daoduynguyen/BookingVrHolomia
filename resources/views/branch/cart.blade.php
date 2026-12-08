@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
     <link href="{{ asset('css/style.css') }}" rel="stylesheet">
     <style>
-        body { font-family: {{ $langConfig['font_family'] }}; }
+        body { font-family: {!! $langConfig['font_family'] !!}; }
         /* Làm đẹp thanh cuộn cho bảng giỏ hàng */
         .table-responsive::-webkit-scrollbar { width: 6px; }
         .table-responsive::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.05); border-radius: 10px; }

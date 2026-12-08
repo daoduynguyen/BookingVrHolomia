@@ -10,7 +10,7 @@
     }
 
     .holomia-navbar .navbar-brand {
-        font-family: 'Orbitron', sans-serif;
+        font-family: 'Plus Jakarta Sans', 'Be Vietnam Pro', sans-serif;
         font-size: 1.45rem;
         font-weight: 900;
         letter-spacing: 2.5px;
@@ -31,12 +31,12 @@
 
     .holomia-navbar .nav-link {
         color: rgba(255, 255, 255, 0.78) !important;
-        font-weight: 600;
-        font-size: 0.95rem;
-        text-transform: uppercase;
-        letter-spacing: 0.7px;
+        font-weight: 500;
+        font-size: 0.875rem;
+        text-transform: none;
+        letter-spacing: 0;
         padding: 0.65rem 1.1rem !important;
-        border-radius: 9px;
+        border-radius: 8px;
         transition: all 0.22s ease;
         position: relative;
         white-space: nowrap;
@@ -90,7 +90,7 @@
     .holomia-navbar .dropdown-item {
         color: rgba(255, 255, 255, 0.8) !important;
         border-radius: 8px !important;
-        font-size: 0.9rem !important;
+        font-size: 0.875rem !important;
         font-weight: 500 !important;
         padding: 0.6rem 1rem !important;
         transition: all 0.2s !important;
@@ -139,14 +139,14 @@
         background: rgba(255, 255, 255, 0.1);
         border: 1.5px solid rgba(56, 189, 248, 0.45);
         color: #ffffff;
-        border-radius: 999px;
-        padding: 0.5rem 1.3rem;
+        border-radius: 8px;
+        padding: 0.625rem 1.25rem;
         font-weight: 600;
-        font-size: 0.92rem;
+        font-size: 0.875rem;
         transition: all 0.25s;
         display: flex;
         align-items: center;
-        gap: 9px;
+        gap: 8px;
         text-decoration: none;
     }
 
@@ -283,7 +283,7 @@
             const serverSettings = {
                 theme: '{{ $ui["theme"] ?? "light" }}',
                 font: '{{ $ui["font"] ?? "Be Vietnam Pro" }}',
-                fontSize: '{{ is_numeric($ui["font_size"] ?? "") ? ($ui["font_size"] ?? 15) : 15 }}',
+                fontSize: '{{ is_numeric($ui["font_size"] ?? "") ? ($ui["font_size"] ?? 16) : 16 }}',
                 color: '{{ $location->color ?? ($ui["primary_color"] ?? "#1e88e5") }}',
                 highContrast: {{ ($ui["high_contrast"] ?? false) ? 'true' : 'false' }},
                 reduceMotion: {{ ($ui["reduce_motion"] ?? false) ? 'true' : 'false' }},
@@ -310,7 +310,7 @@
                 const isDark = s.theme === 'dark' || (s.theme === 'auto' && prefersDark);
                 body.classList.toggle('dark-mode', isDark);
                 if (s.font) body.style.fontFamily = `'${s.font}', sans-serif`;
-                const baseSize = parseInt(s.fontSize) || 15;
+                const baseSize = parseInt(s.fontSize) || 16;
                 html.style.fontSize = s.largeText ? (baseSize * 1.1) + 'px' : baseSize + 'px';
                 if (s.color) {
                     html.style.setProperty('--primary', s.color);

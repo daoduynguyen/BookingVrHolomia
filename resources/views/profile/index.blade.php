@@ -815,7 +815,7 @@ $style = $tierStyles[$tier] ?? $tierStyles['Thành viên'];
                             @php
                                 $successSummary = session('order_summary', []);
                                 $successItems = $successSummary['items'] ?? [];
-                                $successLocation = $successSummary['location'] ?? 'Đang cập nhật';
+                                $successLocation = $successSummary['location'] ?? __('profile.updating');
                                 $successDate = $successSummary['booking_date'] ?? '';
                                 $successSlot = $successSummary['slot'] ?? '';
                             @endphp
@@ -826,7 +826,7 @@ $style = $tierStyles[$tier] ?? $tierStyles['Thành viên'];
                                 html: `
                                     <div class="text-start small">
                                         <div class="rounded-3 p-3 mb-3" style="background: linear-gradient(135deg, rgba(13,202,240,0.10), rgba(25,135,84,0.10)); border:1px solid rgba(13,202,240,0.18);">
-                                            <div class="d-flex align-items-center gap-2 fw-bold text-dark mb-1">
+                                            <div class="d-flex align-items-center gap-2 fw-bold mb-1" style="color:#1f2937;">
                                                 <i class="bi bi-shop text-warning"></i>
                                                 {{ __("profile.pay_at_counter") ?? "Thanh toán tại quầy" }}
                                             </div>
@@ -837,25 +837,25 @@ $style = $tierStyles[$tier] ?? $tierStyles['Thành viên'];
                                         <div class="row g-2 mb-3">
                                             <div class="col-6">
                                                 <div class="p-3 rounded-3 bg-light border h-100">
-                                                    <div class="text-muted small mb-1">Cơ sở</div>
+                                                    <div class="text-muted small mb-1">{{ __('profile.location') }}</div>
                                                     <div class="fw-bold text-primary">{{ $successLocation }}</div>
                                                 </div>
                                             </div>
                                             <div class="col-6">
                                                 <div class="p-3 rounded-3 bg-light border h-100">
-                                                    <div class="text-muted small mb-1">Ngày chơi</div>
-                                                    <div class="fw-bold text-dark">{{ $successDate ?: 'Đang cập nhật' }}</div>
+                                                    <div class="text-muted small mb-1">{{ __('profile.play_date') }}</div>
+                                                    <div class="fw-bold text-dark">{{ $successDate ?: __('profile.updating') }}</div>
                                                 </div>
                                             </div>
                                             <div class="col-6">
                                                 <div class="p-3 rounded-3 bg-light border h-100">
-                                                    <div class="text-muted small mb-1">Khung giờ</div>
-                                                    <div class="fw-bold text-dark">{{ $successSlot ?: 'Đang cập nhật' }}</div>
+                                                    <div class="text-muted small mb-1">{{ __('profile.time_slot') }}</div>
+                                                    <div class="fw-bold text-dark">{{ $successSlot ?: __('profile.updating') }}</div>
                                                 </div>
                                             </div>
                                             <div class="col-6">
                                                 <div class="p-3 rounded-3 bg-light border h-100">
-                                                    <div class="text-muted small mb-1">Mã đơn</div>
+                                                    <div class="text-muted small mb-1">{{ __('profile.order_code') }}</div>
                                                     <div class="fw-bold text-dark">#{{ session('order_id') }}</div>
                                                 </div>
                                             </div>
@@ -864,20 +864,20 @@ $style = $tierStyles[$tier] ?? $tierStyles['Thành viên'];
                                             <span class="text-muted">{{ __("profile.total_label") ?? "Tổng tiền:" }}</span>
                                             <span class="fw-bold text-success fs-6">{{ number_format(session('total_amount')) }}đ</span>
                                         </div>
-                                        <div class="mb-2 fw-bold text-dark">Chi tiết vé</div>
+                                        <div class="mb-2 fw-bold" style="color:#1f2937;">{{ __('profile.ticket_details') }}</div>
                                         <div class="border rounded-3 p-3 bg-white">
                                             @if(count($successItems))
                                                 @foreach($successItems as $item)
                                                     <div class="d-flex justify-content-between align-items-start gap-3 py-1 {{ !$loop->last ? 'border-bottom' : '' }}">
                                                         <div class="flex-grow-1">
-                                                            <div class="fw-semibold text-dark">{{ $item['ticket_name'] ?? 'Vé' }}</div>
-                                                            <div class="text-muted small">Số lượng: {{ $item['quantity'] ?? 1 }}</div>
+                                                            <div class="fw-semibold text-dark">{{ $item['ticket_name'] ?? __('profile.ticket') }}</div>
+                                                            <div class="text-muted small">{{ __('profile.quantity') }}: {{ $item['quantity'] ?? 1 }}</div>
                                                         </div>
                                                         <div class="fw-bold text-primary text-nowrap">{{ number_format($item['price'] ?? 0) }}đ</div>
                                                     </div>
                                                 @endforeach
                                             @else
-                                                <div class="text-muted">Không có dữ liệu chi tiết vé.</div>
+                                                <div class="text-muted">{{ __('profile.no_ticket_details') }}</div>
                                             @endif
                                         </div>
                                     </div>

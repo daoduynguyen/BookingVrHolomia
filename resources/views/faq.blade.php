@@ -10,10 +10,10 @@
     <title>Hướng dẫn & FAQ - Holomia VR</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-    <link href="https://fonts.googleapis.com/css2?family={{ $langConfig['font'] }}&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family={{ $langConfig['font'] }}&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link href="{{ asset('css/style.css') }}" rel="stylesheet">
     <style>
-        body { font-family: {{ $langConfig['font_family'] }}; }
+        body { font-family: {!! $langConfig['font_family'] !!}; }
         .accordion-button:not(.collapsed) { background-color: rgba(13,110,253,0.08); color: #0d6efd; font-weight: 600; }
         .accordion-button:focus { box-shadow: none; }
         .accordion-item { border: 1px solid #e9ecef; border-radius: 10px !important; overflow: hidden; margin-bottom: 0.75rem; }

@@ -112,4 +112,10 @@ return [
     'total_label' => 'Total:',
     'deducted_label' => 'Wallet deducted:',
     'see_you_soon' => 'Ticket confirmed. See you at the venue!',
+    'play_date' => 'Play date',
+    'time_slot' => 'Time slot',
+    'ticket_details' => 'Ticket details',
+    'ticket' => 'Ticket',
+    'updating' => 'Updating',
+    'no_ticket_details' => 'No ticket details available.',
 ];

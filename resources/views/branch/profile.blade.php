@@ -15,7 +15,7 @@
     <style>
         body {
             font-family:
-                {{ $langConfig['font_family'] }}
+                {!! $langConfig['font_family'] !!}
             ;
         }
 

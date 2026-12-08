@@ -10,10 +10,11 @@ $langConfig = config('i18n.supported.' . $locale, config('i18n.supported.vi'));
     <title>{{ __('checkout.page_title') }}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-    <link href="https://fonts.googleapis.com/css2?family={{ $langConfig['font'] }}&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family={{ $langConfig['font'] }}&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link href="{{ asset('css/style.css') }}" rel="stylesheet">
+    @vite('resources/js/app.js')
     <style>
-        body { font-family: {{ $langConfig['font_family'] }}; }
+        body { font-family: {!! $langConfig['font_family'] !!}; }
     </style>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 </head>
@@ -38,37 +39,81 @@ $langConfig = config('i18n.supported.' . $locale, config('i18n.supported.vi'));
 
         <form action="{{ route('booking.confirm') }}" method="POST">
             @csrf
+            <input type="hidden" name="checkout_now" value="1">
             <input type="hidden" name="ticket_id" value="{{ $ticket_id ?? '' }}">
-            <input type="hidden" id="location_id" value="{{ $ticket->locations->first()->id ?? '' }}">
+            <div class="booking-location-step wizard-stage" data-stage="1">
+                <div class="card border-0 rounded-4 p-4 mb-4 shadow">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <span class="booking-step-number">1</span>
+                        <div>
+                            <h5 class="fw-bold mb-1">Chọn địa điểm</h5>
+                            <p class="small text-muted mb-0">Chọn cơ sở bạn muốn trải nghiệm trước khi chọn ngày và khung giờ.</p>
+                        </div>
+                    </div>
+                    <label for="location_id" class="form-label fw-bold">Địa điểm trải nghiệm</label>
+                    <select name="location_id" id="location_id" class="form-select form-select-lg" required>
+                        <option value="">-- Chọn địa điểm --</option>
+                        @foreach($ticket->locations as $ticketLocation)
+                            <option value="{{ $ticketLocation->id }}" {{ old('location_id', request('location_id')) == $ticketLocation->id ? 'selected' : '' }}>
+                                {{ $ticketLocation->name }}{{ $ticketLocation->address ? ' - ' . $ticketLocation->address : '' }}
+                            </option>
+                        @endforeach
+                    </select>
+                    <button type="button" class="btn btn-primary wizard-next mt-3" data-next="2">Tiếp tục: Chọn ngày & giờ <i class="bi bi-arrow-right ms-2"></i></button>
+                </div>
+            </div>
             @if(request()->has('replace_cart_id'))
                 <input type="hidden" name="replace_cart_id" value="{{ request('replace_cart_id') }}">
             @endif
             <div id="price-data" data-base="{{ $ticket->price }}" data-surcharge="{{ $surchargeRate ?? 0 }}"
                 style="display: none;"></div>
 
-            <div class="row g-4">
+            <div class="booking-progress" aria-label="Tiến trình đặt vé">
+                <span class="booking-progress-item active" data-progress="1"><b>1</b> Địa điểm</span>
+                <span class="booking-progress-item" data-progress="2"><b>2</b> Ngày & giờ</span>
+                <span class="booking-progress-item" data-progress="3"><b>3</b> Số lượng</span>
+                <span class="booking-progress-item" data-progress="4"><b>4</b> Thông tin & thanh toán</span>
+            </div>
+
+            <div class="row g-4" id="booking-layout">
                 {{-- CỘT TRÁI: ĐIỀN THÔNG TIN --}}
                 <div class="col-lg-7">
-                    <div class="card border-0 rounded-4 p-4 mb-4 shadow">
-                        <h5 class="fw-bold mb-3 border-bottom pb-2">Thông tin cá nhân</h5>
-                        <div class="mb-3">
-                            <label class="form-label text-dark fw-bold">Họ và tên</label>
-                            <input type="text" name="customer_name" class="form-control"
-                                value="{{ old('customer_name', $customerInfo['customer_name'] ?? (Auth::check() ? Auth::user()->name : '')) }}" required>
+                    <div class="card border-0 rounded-4 p-4 mb-4 shadow booking-input-card booking-stage-card">
+                        <div id="booking-vue"
+                            data-ticket-id="{{ $ticket_id }}"
+                            data-location-id="{{ request('location_id', $ticket->locations->first()->id ?? '') }}"
+                            data-initial-date="{{ old('booking_date', $lastBookingDate ?? '') }}"
+                            data-initial-slot-id="{{ old('slot_id', $lastSlotId ?? '') }}"
+                            data-base-price="{{ $ticket->price }}"
+                            data-surcharge-rate="{{ $surchargeRate ?? 0 }}"
+                            data-ticket-types='@json($ticket->ticket_types ?? [])'
+                            data-slots-url="{{ url('/api/get-slots') }}"></div>
+                        <div class="checkout-modal-header">
+                            <h5 id="checkout-modal-title"><i class="bi bi-qr-code-scan"></i> Xác Nhận Đặt Suất &amp; Thanh Toán</h5>
+                            <button type="button" class="btn-close btn-close-white wizard-back" aria-label="Đóng"></button>
                         </div>
-                        <div class="mb-3">
-                            <label class="form-label text-dark fw-bold">Số điện thoại</label>
-                            <input type="text" name="customer_phone" class="form-control"
-                                value="{{ old('customer_phone', $customerInfo['customer_phone'] ?? (Auth::check() ? Auth::user()->phone : '')) }}" required>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label text-dark fw-bold">Email nhận vé</label>
-                            <input type="email" name="customer_email" class="form-control"
-                                value="{{ old('customer_email', $customerInfo['customer_email'] ?? (Auth::check() ? Auth::user()->email : '')) }}" required placeholder="Ví dụ: nguyenvan@gmail.com">
+                        <div class="booking-personal-fields wizard-stage" data-stage="4">
+                            <div class="row g-2 g-sm-3">
+                                <div class="col-6">
+                                    <label class="form-label" for="customer_name">Họ và tên khách hàng *</label>
+                                    <input type="text" name="customer_name" id="customer_name" class="form-control"
+                                        value="{{ old('customer_name', $customerInfo['customer_name'] ?? (Auth::check() ? Auth::user()->name : '')) }}" required>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label" for="customer_phone">Số điện thoại (Zalo) *</label>
+                                    <input type="tel" name="customer_phone" id="customer_phone" class="form-control"
+                                        value="{{ old('customer_phone', $customerInfo['customer_phone'] ?? (Auth::check() ? Auth::user()->phone : '')) }}" required>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label" for="customer_email">Email nhận vé điện tử *</label>
+                                    <input type="email" name="customer_email" id="customer_email" class="form-control"
+                                        value="{{ old('customer_email', $customerInfo['customer_email'] ?? (Auth::check() ? Auth::user()->email : '')) }}" required placeholder="Ví dụ: nguyenvan@gmail.com">
+                                </div>
+                            </div>
                         </div>
 
                         {{-- CHỌN NGÀY VÀ GIỜ --}}
-                        <div class="row">
+                        <div class="row wizard-stage legacy-booking-selection" data-stage="2">
                             <div class="col-md-6 mb-3">
                                 <label class="form-label fw-bold text-primary"><i class="bi bi-calendar-check me-1"></i>
                                     Ngày chơi</label>
@@ -89,7 +134,7 @@ $langConfig = config('i18n.supported.' . $locale, config('i18n.supported.vi'));
 
                         {{-- CHỌN SỐ LƯỢNG / DUYỆT CÁC LOẠI VÉ MỚI --}}
                         @if($ticket->ticket_types && is_array($ticket->ticket_types) && count($ticket->ticket_types) > 0)
-                            <div class="mb-4">
+                            <div class="mb-4 wizard-stage legacy-booking-selection" data-stage="3">
                                 <label class="form-label fw-bold text-primary"><i class="bi bi-ticket-detailed me-1"></i> Chọn số lượng vé</label>
                                 @php
     $selectedType = request()->query('selected_ticket_type');
@@ -110,77 +155,77 @@ $langConfig = config('i18n.supported.' . $locale, config('i18n.supported.vi'));
                             <input type="hidden" name="quantity" id="quantity" class="ticket-global-qty" value="1">
                         @else
                             {{-- LOGIC CŨ NẾU VÉ KHÔNG CÓ LOẠI --}}
-                            <div class="mb-3">
+                            <div class="mb-3 wizard-stage legacy-booking-selection" data-stage="3">
                                 <label class="form-label fw-bold text-primary"><i class="bi bi-people-fill me-1"></i> Số lượng vé</label>
                                 <input type="number" name="quantity" id="quantity" value="1" min="1" max="50"
                                     class="form-control bg-light text-dark border-light ticket-qty-input" data-price="{{ $ticket->price }}" data-name="{{ $ticket->name }}" style="width: 120px;">
                             </div>
                         @endif
 
-                        <div class="mb-3">
-                            <label class="form-label text-dark fw-bold">Ghi chú đơn hàng (Không bắt buộc)</label>
-                            <textarea name="note" class="form-control bg-light" rows="2"></textarea>
+                    <div class="booking-payment-card wizard-stage" data-stage="4">
+                        @php $paymentChoice = old('payment_method', 'banking'); @endphp
+                        <div class="form-label">Hình thức thanh toán</div>
+                        <div class="pay-options">
+                            <div class="pay-option">
+                                <input class="btn-check" type="radio" name="payment_method" id="banking" value="banking" @checked($paymentChoice === 'banking')>
+                                <label for="banking"><strong>Chuyển khoản / Mã QR</strong><small>VietQR • Duyệt tự động</small></label>
+                            </div>
+                            <div class="pay-option">
+                                <input class="btn-check" type="radio" name="payment_method" id="cod" value="cod" @checked($paymentChoice === 'cod')>
+                                <label for="cod"><strong>Thanh toán tại quầy</strong><small>Trả tiền khi đến chơi</small></label>
+                            </div>
+                            @auth
+                            <div class="pay-option pay-option-wide">
+                                <input class="btn-check" type="radio" name="payment_method" id="wallet" value="wallet" @checked($paymentChoice === 'wallet')>
+                                <label for="wallet"><strong>Ví Holomia</strong><small>Số dư: <span id="user-balance-text" data-balance="{{ Auth::user()->balance }}">{{ number_format(Auth::user()->balance) }}đ</span></small></label>
+                            </div>
+                            @endauth
                         </div>
-                    </div>
+                        {{-- Báo lỗi nếu thiếu tiền --}}
+                        <div id="wallet-error" class="text-danger small fw-bold mt-2" style="display: none;">
+                            <i class="bi bi-exclamation-circle-fill me-1"></i> Số dư không đủ để thanh toán hóa đơn này!
+                        </div>
+                        @guest
+                        <div class="small mt-2"><a href="{{ route('login') }}">Đăng nhập</a> để thanh toán bằng ví.</div>
+                        @endguest
 
-                    <div class="card border-0 rounded-4 p-4 shadow">
-                        <h5 class="fw-bold mb-3 border-bottom pb-2">Phương thức thanh toán</h5>
-                        
-                        {{-- Tiền mặt --}}
-                        <div class="form-check mb-3 p-3 border border-light rounded bg-white shadow-sm payment-box" style="transition: 0.3s;">
-                            <input class="form-check-input" type="radio" name="payment_method" id="cod" value="cod" checked>
-                            <label class="form-check-label d-flex align-items-center gap-2 w-100" for="cod" style="cursor: pointer;">
-                                <i class="bi bi-cash-coin text-success fs-4"></i>
-                                <div class="text-dark"><strong>Thanh toán tại quầy</strong></div>
-                            </label>
-                        </div>
-                        
-                        {{-- Chuyển khoản --}}
-                        <div class="form-check mb-3 p-3 border border-light rounded bg-white shadow-sm payment-box" style="transition: 0.3s;">
-                            <input class="form-check-input" type="radio" name="payment_method" id="banking" value="banking">
-                            <label class="form-check-label d-flex align-items-center gap-2 w-100" for="banking" style="cursor: pointer;">
-                                <i class="bi bi-qr-code-scan text-primary fs-4"></i>
-                                <div class="text-dark"><strong>Chuyển khoản / Mã QR</strong></div>
-                            </label>
-                        </div>
-
-                        {{-- Ví Holomia --}}
-                        @if(Auth::check())
-                        <div class="form-check p-3 border border-light rounded bg-white shadow-sm payment-box" style="transition: 0.3s;">
-                            <input class="form-check-input" type="radio" name="payment_method" id="wallet" value="wallet">
-                            <label class="form-check-label d-flex align-items-center gap-2 w-100" for="wallet" style="cursor: pointer;">
-                                <i class="bi bi-wallet2 text-primary fs-4"></i>
-                                <div>
-                                    <strong class="text-dark text-uppercase">Ví Holomia</strong>
-                                    <div class="small text-muted">Số dư: <span id="user-balance-text" data-balance="{{ Auth::check() ? Auth::user()->balance : 0 }}">{{ number_format(Auth::check() ? Auth::user()->balance : 0) }}đ</span></div>
-                                </div>
-                            </label>
-                            {{-- Báo lỗi nếu thiếu tiền --}}
-                            <div id="wallet-error" class="text-danger small fw-bold mt-2" style="display: none;">
-                                <i class="bi bi-exclamation-circle-fill me-1"></i> Số dư không đủ để thanh toán hóa đơn này!
+                        {{-- Thông tin chuyển khoản; mã QR thật được tạo theo mã đơn ở trang thanh toán --}}
+                        <div class="vietqr-panel">
+                            <div class="vietqr-icon"><i class="bi bi-qr-code"></i></div>
+                            <div>
+                                <div class="vietqr-brand">VIETQR • NAPAS 247</div>
+                                <strong>{{ $bankOwner }}</strong>
+                                <div>{{ $bankName }} - {{ $bankAccount }}</div>
+                                <div>Số tiền chuyển: <b id="qr-amount">0đ</b></div>
+                                <small>Mã QR và nội dung chuyển khoản hiện ở bước tiếp theo.</small>
                             </div>
                         </div>
-                        @else
-                        <div class="alert alert-info small mt-3">
-                            <i class="bi bi-info-circle me-1"></i> <a href="{{ route('login') }}" class="fw-bold text-primary">Đăng nhập</a> để thanh toán bằng ví.
+
+                        <div class="mt-3 booking-note wizard-stage" data-stage="4">
+                            <label class="form-label" for="note">Ghi chú (không bắt buộc)</label>
+                            <textarea name="note" id="note" class="form-control" rows="1">{{ old('note') }}</textarea>
                         </div>
-                        @endif
+
+                        <button type="submit" class="btn w-100 booking-payment-submit">
+                            {{ session('cart') && !request()->has('replace_cart_id') ? 'Thêm vào giỏ hàng' : (request()->has('replace_cart_id') ? 'Cập nhật giỏ hàng' : 'Hoàn tất đặt lịch') }}
+                        </button>
+                    </div>
                     </div>
                 </div>
                 {{-- CỘT PHẢI: TÓM TẮT TIỀN GỐC --}}
                 <div class="col-lg-5">
-                    <div class="card border-0 rounded-4 p-4 shadow-sm sticky-top"
+                    <div class="card border-0 rounded-4 p-4 shadow-sm sticky-top booking-summary-card"
                         style="top: 100px; background-color: var(--bg-card);">
+                        <div class="booking-summary-heading"><i class="bi bi-receipt"></i><strong>Chi tiết suất đặt</strong><span class="booking-summary-badge">{{ strtoupper($ticket->locations->first()->name ?? 'HOLOMIA') }}</span></div>
                         <h5 class="fw-bold mb-4 text-center text-primary border-bottom pb-3">TÓM TẮT VÉ
                         </h5>
                         
-                        {{-- Hiển thị Cơ sở --}}
-                        <div class="d-flex justify-content-between align-items-center mb-3 bg-white shadow-sm p-2 rounded border border-light">
-                            <span class="text-muted"><i class="bi bi-geo-alt-fill text-danger me-1"></i> Cơ sở:</span>
-                            <span class="text-dark fw-bold text-end">{{ $ticket->locations->pluck('name')->join(', ') ?: 'Nhiều cơ sở' }}</span>
+                        <div class="booking-summary-meta">
+                            <div><small>Thời gian</small><strong id="summary-slot">Chưa chọn</strong></div>
+                            <div><small>Địa điểm</small><strong id="summary-location">{{ $ticket->locations->first()->name ?? 'Chưa chọn' }}</strong></div>
                         </div>
 
-                        <div class="d-flex align-items-center gap-3 mb-4">
+                        <div class="d-flex align-items-center gap-3 mb-4 booking-summary-game">
                             <img src="{{ Str::startsWith($ticket->image ?? $ticket->image_url, 'http') ? ($ticket->image ?? $ticket->image_url) : asset('storage/' . ($ticket->image ?? $ticket->image_url)) }}"
                                 class="rounded shadow-sm" width="70" height="70" style="object-fit: cover;">
                             <div>
@@ -190,10 +235,14 @@ $langConfig = config('i18n.supported.' . $locale, config('i18n.supported.vi'));
                         </div>
 
                         {{-- DANH SÁCH CHI TIẾT TỪNG LOẠI VÉ ĐƯỢC CHỌN SẼ HIỂN THỊ DƯỚI ĐÂY BẰNG JS --}}
+                        <div class="booking-summary-experience">
+                            <small>Trải nghiệm đã chọn</small>
+                            <strong>{{ $ticket->name }}</strong>
+                        </div>
                         <div id="summary-ticket-list" class="mb-3"></div>
 
                         {{-- Tạm tính (Tiền gốc * Số lượng) --}}
-                        <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="d-flex justify-content-between align-items-center mb-2 booking-summary-subtotal">
                             <span class="text-muted">Tạm tính (<span id="calc-qty">1</span> vé):</span>
                             {{-- CHÚ Ý: Đã thêm data-unit-price để JS lấy giá trị thực tế tính toán --}}
                             <span class="fs-5 fw-bold text-dark" id="temp-total"
@@ -209,14 +258,18 @@ $langConfig = config('i18n.supported.' . $locale, config('i18n.supported.vi'));
 
                         {{-- Tổng tiền thanh toán cuối cùng --}}
                         <div
-                            class="d-flex justify-content-between align-items-center border-top border-light pt-3 mb-4">
-                            <span class="text-dark fw-bold fs-5">TỔNG TIỀN:</span>
-                            <span class="fs-3 fw-bold text-primary"
+                            class="d-flex justify-content-between align-items-center mb-3 booking-summary-grand-total">
+                            <span class="fw-bold">Tổng thanh toán:</span>
+                            <span class="fs-4 fw-bold"
                                 id="final-total">{{ number_format($totalWeek) }}đ</span>
                         </div>
 
                         {{-- KHU VỰC NHẬP MÃ GIẢM GIÁ (Đã thay thế cho thẻ alert cũ) --}}
-                        <div class="mb-4">
+                        <div class="booking-deposit-row">
+                            <span>Cọc giữ suất online (30% VietQR):</span>
+                            <strong id="summary-deposit">0đ</strong>
+                        </div>
+                        <div class="mb-4 booking-summary-coupon">
                             <div class="input-group shadow-sm rounded-pill overflow-hidden border border-light">
                                 <input type="text" id="coupon_code"
                                     class="form-control bg-white border-0"
@@ -228,7 +281,7 @@ $langConfig = config('i18n.supported.' . $locale, config('i18n.supported.vi'));
                         </div>
 
                         <button type="submit"
-                            class="btn btn-info w-100 py-3 fw-bold text-uppercase rounded-pill shadow">
+                            class="btn btn-info w-100 py-3 fw-bold text-uppercase rounded-pill shadow booking-summary-submit">
                             Tiếp tục đến Giỏ Hàng <i class="bi bi-arrow-right-circle-fill ms-2"></i>
                         </button>
 
@@ -242,6 +295,81 @@ $langConfig = config('i18n.supported.' . $locale, config('i18n.supported.vi'));
 
     <script>
         $(document).ready(function () {
+            // Booking wizard: only one input stage is visible at a time.
+            const stages = {
+                1: $('.booking-location-step'),
+                2: $('[data-stage="2"]'),
+                3: $('[data-stage="3"]'),
+                4: $('.booking-personal-fields, .booking-note, .booking-payment-card')
+            };
+            let currentStage = 1;
+            [2, 3].forEach(function (stage) {
+                stages[stage].append('<div class="wizard-actions"><button type="button" class="btn btn-outline-secondary wizard-back">Quay lại</button><button type="button" class="btn btn-primary wizard-next" data-next="' + (stage + 1) + '">Tiếp tục <i class="bi bi-arrow-right ms-2"></i></button></div>');
+            });
+            function setStage(stage) {
+                currentStage = stage;
+                Object.keys(stages).forEach(function (key) {
+                    const visible = Number(key) === stage;
+                    stages[key].toggle(visible);
+                    stages[key].find('input, select, textarea').each(function () {
+                        if (this.id !== 'location_id' && this.type !== 'hidden') this.disabled = !visible;
+                    });
+                });
+                $('#location_id').prop('disabled', false);
+                $('.booking-input-card').toggle(stage > 1).toggleClass('checkout-modal', stage === 4)
+                    .attr(stage === 4 ? { role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'checkout-modal-title' } : { role: null, 'aria-modal': null, 'aria-labelledby': null });
+                $('body').toggleClass('checkout-modal-open', stage === 4);
+                if (stage === 4) {
+                    $('#qr-amount').text($('#final-total').text());
+                    applyPaymentRules();
+                }
+                $('#booking-vue').toggle(stage === 2 || stage === 3);
+                $('.booking-progress-item').removeClass('active complete').each(function () {
+                    const itemStage = Number($(this).data('progress'));
+                    $(this).toggleClass('active', itemStage === stage).toggleClass('complete', itemStage < stage);
+                });
+                window.scrollTo({ top: $('.booking-progress').offset().top - 24, behavior: 'smooth' });
+            }
+            function selectedQuantity() {
+                const synced = $('[data-vue-sync="quantity"]');
+                if (synced.length) return parseInt(synced.val(), 10) || 0;
+                let quantity = 0;
+                $('.ticket-qty-input').each(function () { quantity += parseInt($(this).val(), 10) || 0; });
+                return quantity;
+            }
+            function applyPaymentRules() {
+                const isGroup = selectedQuantity() >= 4;
+                $('#cod').prop('disabled', isGroup);
+                $('#cod-warning').remove();
+                if (isGroup) {
+                    if ($('#cod').is(':checked')) $('#banking').prop('checked', true).trigger('change');
+                    $('#cod').parent().append('<div id="cod-warning" class="text-warning small mt-1">Nhóm từ 4 người vui lòng chuyển khoản!</div>');
+                }
+                setTimeout(checkWalletBalance, 0);
+            }
+            function stageValid(stage) {
+                if (stage === 1) return !!$('#location_id').val();
+                if (stage === 2) return !!$('#booking_date').val() && !!$('#slot_id').val();
+                if (stage === 3) return selectedQuantity() > 0;
+                if (stage === 4) return ['customer_name', 'customer_phone', 'customer_email'].every(function (name) { return ($('[name="' + name + '"]').val() || '').trim() !== ''; });
+                return true;
+            }
+            $(document).on('click', '.wizard-next', function () {
+                const next = Number($(this).data('next'));
+                if (!stageValid(currentStage)) { window.alert(currentStage === 1 ? 'Vui lòng chọn địa điểm.' : currentStage === 2 ? 'Vui lòng chọn ngày và khung giờ.' : currentStage === 3 ? 'Vui lòng chọn ít nhất một vé.' : 'Vui lòng nhập đủ thông tin người đặt.'); return; }
+                if (next === 4 && selectedQuantity() <= 0) { window.alert('Vui lòng chọn ít nhất một vé.'); return; }
+                setStage(next);
+            });
+            $(document).on('click', '.wizard-back', function () { setStage(currentStage === 4 ? 2 : Math.max(1, currentStage - 1)); });
+            $('#booking-layout').closest('form').on('submit', function () {
+                $('.booking-payment-submit').prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Đang xử lý...');
+            });
+            $(document).on('keydown', function (e) { if (e.key === 'Escape' && currentStage === 4) setStage(2); });
+            // Địa điểm đã được chọn từ bước chọn game trên trang chủ.
+            setStage($('#location_id').val() ? 2 : 1);
+            $('#location_id').on('change', function () {
+                if ($(this).val()) $('#booking_date').trigger('change');
+            });
             const formatMoney = (amount) => new Intl.NumberFormat('vi-VN').format(amount) + 'đ';
 
             // Chặn ngày quá khứ
@@ -253,6 +381,51 @@ $langConfig = config('i18n.supported.' . $locale, config('i18n.supported.vi'));
             if (!$('#booking_date').val()) {
                 $('#booking_date').val(today);
             }
+
+            function renderDateChoices() {
+                const input = $('#booking_date');
+                const list = $('<div class="date-choice-list" aria-label="Chọn ngày trải nghiệm"></div>');
+                const selected = input.val();
+                for (let i = 0; i < 6; i++) {
+                    const date = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate() + i);
+                    const value = date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
+                    const day = i === 0 ? 'Hôm nay' : new Intl.DateTimeFormat('vi-VN', { weekday: 'short' }).format(date);
+                    const button = $('<button type="button" class="date-choice"><small>' + day + '</small><strong>' + String(date.getDate()).padStart(2, '0') + '/' + String(date.getMonth() + 1).padStart(2, '0') + '</strong></button>');
+                    button.toggleClass('selected', value === selected);
+                    button.on('click', function () { input.val(value).trigger('change'); list.find('.date-choice').removeClass('selected'); button.addClass('selected'); });
+                    list.append(button);
+                }
+                input.after(list);
+            }
+            renderDateChoices();
+
+            function renderSlotChoices() {
+                $('.slot-choice-list').remove();
+                const list = $('<div class="slot-choice-list" aria-label="Chọn khung giờ"></div>');
+                slotSelect.find('option').each(function () {
+                    const option = $(this);
+                    if (!option.val()) return;
+                    const label = option.text().replace(/\s*\(Còn.*$/, '');
+                    const available = Number(option.data('available') || 0);
+                    const button = $('<button type="button" class="slot-choice"><strong>' + label.split(' - ')[0] + '</strong><small>Còn ' + available + ' chỗ</small></button>');
+                    button.toggleClass('nearly', available > 0 && available <= 2).toggleClass('full', available <= 0).toggleClass('selected', option.is(':selected'));
+                    button.on('click', function () { slotSelect.val(option.val()).trigger('change'); list.find('.slot-choice').removeClass('selected'); button.addClass('selected'); });
+                    list.append(button);
+                });
+                slotSelect.after(list);
+            }
+
+            $('.ticket-qty-input').each(function () {
+                const input = $(this);
+                if (input.parent().hasClass('quantity-control')) return;
+                const control = $('<div class="quantity-control"></div>');
+                const minus = $('<button type="button" aria-label="Giảm số lượng">−</button>');
+                const plus = $('<button type="button" aria-label="Tăng số lượng">+</button>');
+                input.wrap(control);
+                input.before(minus).after(plus);
+                minus.on('click', function () { input.val(Math.max(Number(input.attr('min') || 0), Number(input.val()) - 1)).trigger('input').trigger('change'); });
+                plus.on('click', function () { input.val(Math.min(Number(input.attr('max') || 50), Number(input.val()) + 1)).trigger('input').trigger('change'); });
+            });
 
 // ✅ TỰ ĐỘNG LOAD SLOT GIỜ GẦN NHẤT HOẶC ĐÃ LƯU
 var ticket_id = $('input[name="ticket_id"]').val();
@@ -321,6 +494,7 @@ $.ajax({
             slotSelect.html('<option value="">Lỗi tải khung giờ!</option>');
         }
 
+        renderSlotChoices();
         updateSummary();
     },
     error: function () {
@@ -356,7 +530,7 @@ updateSummary();
                         
                         var currentPrice = basePrice;
                         if (isWeekend) {
-                            currentPrice += (basePrice * surchargeRate / 100);
+                            currentPrice += basePrice * surchargeRate; // surchargeRate là hệ số (0.2 = 20%)
                         }
                         
                         var subtotal = currentPrice * qty;
@@ -364,7 +538,7 @@ updateSummary();
 
                         summaryHtml += `
                             <div class="d-flex justify-content-between align-items-center mb-2 small border-bottom border-light pb-2">
-                                <span class="text-muted"><i class="bi bi-check-circle-fill text-primary me-1"></i> ${name} x${qty}</span>
+                                <span class="text-muted"><i class="bi bi-check-circle-fill text-primary me-1"></i> ${name} (x${qty}) <\n></span>
                                 <span class="text-dark fw-bold">${formatMoney(subtotal)}</span>
                             </div>
                         `;
@@ -380,9 +554,11 @@ updateSummary();
                 $('#display-qty').text('Số lượng: ' + totalQty);
                 $('#calc-qty').text(totalQty);
                 $('#summary-ticket-list').html(summaryHtml);
+                $('#summary-location').text($('#location_id option:selected').text().trim() || 'Chưa chọn');
+                $('#summary-slot').text($('#slot_id option:selected').text().replace(/\s*\(Còn.*$/, '').trim() || 'Chưa chọn');
 
                 if (isWeekend) {
-                    $('#date-message').html('<span class="text-warning fw-bold">Giá CUỐI TUẦN (Phụ thu +' + surchargeRate + '%)</span>');
+                    $('#date-message').html('<span class="text-warning fw-bold">Giá CUỐI TUẦN (Phụ thu +' + Math.round(surchargeRate * 100) + '%)</span>');
                 } else if (dateVal) {
                     $('#date-message').html('<span class="text-success fw-bold">Giá NGÀY THƯỜNG</span>');
                 }
@@ -594,6 +770,7 @@ updateSummary();
                                   slotSelect.append('<option value="' + slot.id + '" data-available="' + slot.available + '">' + slot.label + ' (Còn ' + slot.available + ' thiết bị)</option>');
                             });
                         }
+                        renderSlotChoices();
                         enforceSlotCapacity();
                     },
                     error: function () {

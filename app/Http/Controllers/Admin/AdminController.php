@@ -37,40 +37,45 @@ class AdminController extends Controller
             }
         }
 
+        // Khoảng thời gian chọn trên trang thống kê, tính theo ngày đặt đơn
+        $range = \App\Support\DateRange::fromRequest(request());
+        $periodQuery = (clone $ordersQuery)->when($range, fn ($q) => $q->whereBetween('created_at', $range));
+
         // 1. TOP CARDS
-        $totalRevenue = (clone $ordersQuery)->where('status', 'paid')->sum('total_amount');
-        $pendingOrders = (clone $ordersQuery)->where('status', 'pending')->count();
+        $totalRevenue = (clone $periodQuery)->where('status', 'paid')->sum('total_amount');
+        $pendingOrders = (clone $ordersQuery)->where('status', 'pending')->count(); // việc cần làm, không lọc theo ngày
         $totalTickets = (clone $ticketsQuery)->count();
         $totalUsers = $usersQuery->count();
-        $completedOrders = (clone $ordersQuery)->where('status', 'completed')->count();
-        $cancelledOrders = (clone $ordersQuery)->where('status', 'cancelled')->count();
-        $refundedOrders = (clone $ordersQuery)->where('status', 'refunded')->count();
+        $completedOrders = (clone $periodQuery)->where('status', 'completed')->count();
+        $cancelledOrders = (clone $periodQuery)->where('status', 'cancelled')->count();
+        $refundedOrders = (clone $periodQuery)->where('status', 'refunded')->count();
 
-        // 2. DỮ LIỆU BIỂU ĐỒ CỘT & ĐƯỜNG (7 NGÀY QUA)
+        // 2. DỮ LIỆU BIỂU ĐỒ CỘT & ĐƯỜNG (mặc định 7 ngày qua)
+        [$chartFrom, $chartTo] = $range ?? [now()->subDays(6)->startOfDay(), now()->endOfDay()];
+        $byMonth = $chartFrom->diffInDays($chartTo) > 62; // khoảng dài thì gộp theo tháng cho dễ đọc
+        $keyFormat = $byMonth ? 'Y-m' : 'Y-m-d';
+
         $chartStats = (clone $ordersQuery)->where('status', 'paid')
-            ->whereBetween('created_at', [
-                now()->subDays(6)->startOfDay(),
-                now()->endOfDay(),
-            ])
-            ->select(
-                DB::raw('DATE(created_at) as date'),
-                DB::raw('SUM(total_amount) as total'),
-                DB::raw('COUNT(id) as order_count')
-            )
-            ->groupBy('date')
-            ->orderBy('date', 'asc')
-            ->get();
+            ->whereBetween('created_at', [$chartFrom, $chartTo])
+            ->get(['created_at', 'total_amount'])
+            ->groupBy(fn ($order) => $order->created_at->format($keyFormat));
 
-        $orderCountData = $chartStats->pluck('order_count')->toArray(); // LẤY MẢNG SỐ LƯỢNG ĐƠN RA
-        $revenueLabels = $chartStats->pluck('date')->toArray();
-        $revenueData = $chartStats->pluck('total')->toArray();
+        $revenueLabels = $revenueData = $orderCountData = [];
+        $cursor = $byMonth ? $chartFrom->copy()->startOfMonth() : $chartFrom->copy();
+        // Ngày không có đơn vẫn hiện, với giá trị 0
+        for (; $cursor->lte($chartTo); $byMonth ? $cursor->addMonth() : $cursor->addDay()) {
+            $orders = $chartStats->get($cursor->format($keyFormat), collect());
+            $revenueLabels[] = $cursor->format($byMonth ? 'm/Y' : 'd/m');
+            $revenueData[] = (float) $orders->sum('total_amount');
+            $orderCountData[] = $orders->count();
+        }
 
         // 3. PIE CHART TRẠNG THÁI
         $pieData = [
-            (clone $ordersQuery)->where('status', 'paid')->count(),
-            (clone $ordersQuery)->where('status', 'pending')->count(),
-            (clone $ordersQuery)->where('status', 'cancelled')->count(),
-            (clone $ordersQuery)->where('status', 'completed')->count(),
+            (clone $periodQuery)->where('status', 'paid')->count(),
+            (clone $periodQuery)->where('status', 'pending')->count(),
+            (clone $periodQuery)->where('status', 'cancelled')->count(),
+            (clone $periodQuery)->where('status', 'completed')->count(),
         ];
 
         //  4. BẢNG XẾP HẠNG DOANH THU THEO CƠ SỞ (CHỈ SUPER ADMIN CÓ)
@@ -78,6 +83,7 @@ class AdminController extends Controller
         $revenueMain = 0;
         if ($user && $user->role === 'super_admin') {
             $revenueByLocation = Order::where('status', 'paid')
+                ->when($range, fn ($q) => $q->whereBetween('orders.created_at', $range))
                 ->join('locations', 'orders.location_id', '=', 'locations.id')
                 ->select('locations.name', DB::raw('SUM(orders.total_amount) as total'))
                 ->groupBy('locations.id', 'locations.name')
@@ -85,11 +91,31 @@ class AdminController extends Controller
                 ->get();
 
             $revenueMain = Order::where('status', 'paid')
+                ->when($range, fn ($q) => $q->whereBetween('created_at', $range))
                 ->whereNull('location_id')
                 ->sum('total_amount');
         }
 
+        // 5. VẬN HÀNH TRONG NGÀY: ca làm việc, sơ đồ khung giờ & thiết bị
+        $operations = app(\App\Services\ShiftOperationsService::class);
+        $opsLocations = $operations->locationsFor($user);
+        $opsLocation = $opsLocations->firstWhere('id', (int) request('location_id')) ?? $opsLocations->first();
+        $ops = $opsLocation ? $operations->snapshot($opsLocation) : null;
+        $opsMap = $operations->occupancy($opsLocations);
+        $opsStaff = $opsLocation
+            ? User::whereIn('role', ['staff', 'branch_admin'])->where('location_id', $opsLocation->id)->orderBy('name')->get()
+            : collect();
+        $opsHistory = $opsLocation
+            ? AdminLog::with('admin')->where('action', 'shift_handover')->where('model_id', $opsLocation->id)->latest()->take(3)->get()
+            : collect();
+
         return view('admin.dashboard', compact(
+            'range',
+            'ops',
+            'opsLocations',
+            'opsMap',
+            'opsStaff',
+            'opsHistory',
             'totalRevenue',
             'pendingOrders',
             'totalTickets',

@@ -7,25 +7,95 @@
 @section('title', 'Dashboard')
 
 @section('admin_content')
-    <div class="container-fluid">
+    {{-- Nền sáng: quy tắc .card h3/h5/h6 của giao diện tối làm chữ gần như trắng --}}
+    <style>
+        .admin-dashboard { --text-heading: #1f2937; }
+        .admin-dashboard .card h3.text-primary, .admin-dashboard .card h5.text-primary { color: #0d6efd !important; }
+        .admin-dashboard .card h3.text-secondary, .admin-dashboard .card h6.text-secondary { color: #6c757d !important; }
+        .admin-dashboard .card h3.text-danger, .admin-dashboard .card h6.text-danger { color: #dc3545 !important; }
+        .admin-dashboard .card h3[style], .admin-dashboard .card h6[style] { color: #198754 !important; }
+        .admin-dashboard .card h6.text-muted { color: #6c757d !important; }
+        .pending-alert { display: flex; align-items: center; gap: .9rem; padding: .75rem 1.25rem; border: 2px solid #dc3545; border-radius: 14px; background: #fff1f2; color: #b91c1c; text-decoration: none; box-shadow: 0 6px 18px rgba(220, 53, 69, .18); transition: transform .15s; }
+        .pending-alert:hover, .pending-alert:focus-visible { color: #b91c1c; transform: translateY(-2px); }
+        .pending-alert span span { display: block; }
+        .pending-alert-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #dc3545; color: #fff; font-size: 1.25rem; }
+        .pending-alert-label { font-size: .95rem; font-weight: 800; text-transform: uppercase; }
+        .pending-alert-hint { font-size: .78rem; }
+        .pending-alert-count { min-width: 2ch; text-align: center; font-size: 2.25rem; font-weight: 800; line-height: 1; }
+        /* Có đơn chờ: nền đỏ đặc và nhấp nháy viền để không bị bỏ sót */
+        .pending-alert.has-orders { background: #dc3545; color: #fff; animation: pending-pulse 1.6s infinite; }
+        .pending-alert.has-orders:hover, .pending-alert.has-orders:focus-visible { color: #fff; }
+        .pending-alert.has-orders .pending-alert-icon { background: #fff; color: #dc3545; }
+        @keyframes pending-pulse { 0% { box-shadow: 0 0 0 0 rgba(220, 53, 69, .6); } 70% { box-shadow: 0 0 0 14px rgba(220, 53, 69, 0); } 100% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); } }
+        @media (prefers-reduced-motion: reduce) { .pending-alert.has-orders { animation: none; } }
+        .period-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; margin-bottom: 1rem; padding: .75rem 1rem; background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; color: #1f2937; font-size: .82rem; scroll-margin-top: 1rem; }
+        .period-bar label { margin: 0; color: #6b7280; }
+        .period-bar input[type=date] { border: 1px solid #d1d5db; border-radius: 8px; padding: .25rem .5rem; background: #fff; color: #111827; color-scheme: light; }
+        .period-chip { border: 1px solid #d1d5db; border-radius: 999px; padding: .25rem .8rem; background: #fff; color: #1f2937; text-decoration: none; font-weight: 600; }
+        .period-chip:hover { background: #eaf2ff; border-color: #9ec1fb; color: #0a4ab0; }
+        .period-chip.active, .period-chip.active:hover { background: #0d6efd; border-color: #0d6efd; color: #fff; }
+        .period-note { width: 100%; color: #6b7280; font-size: .75rem; }
+    </style>
+
+    <div class="container-fluid admin-dashboard">
         {{-- Tiêu đề --}}
         {{-- Tiêu đề + Đơn hàng mới --}}
-        <div class="d-flex align-items-center justify-content-between mb-4">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
             <div class="d-flex align-items-center">
                 <div class="bg-info me-3" style="width: 50px; height: 3px;"></div>
                 <h2 class="text-info fw-bold text-uppercase mb-0 letter-spacing-2">Bảng điều khiển hệ thống</h2>
             </div>
-            <a href="{{ route('admin.bookings.index', ['status' => 'pending']) }}" class="text-decoration-none">
-                <div class="d-flex align-items-center gap-3 bg-white border-light shadow-sm rounded-3 px-4 py-2"
-                    style="border-left: 4px solid #dc3545 !important;">
-                    <div class="text-center">
-                        <div class="small text-muted text-uppercase fw-bold" style="font-size: 0.7rem;">Đơn hàng mới</div>
-                        <div class="fw-bold text-danger fs-4 lh-1 my-1">{{ $pendingOrders }}</div>
-                        <div class="small text-danger" style="font-size: 0.75rem;"><i class="bi bi-hourglass-split"></i> Chờ
-                            xử lý</div>
-                    </div>
-                </div>
+            <a href="{{ route('admin.bookings.index', ['status' => 'pending']) }}"
+                class="pending-alert {{ $pendingOrders > 0 ? 'has-orders' : '' }}">
+                <span class="pending-alert-icon"><i class="bi bi-bell-fill"></i></span>
+                <span>
+                    <span class="pending-alert-label">Đơn hàng mới</span>
+                    <span class="pending-alert-hint">{{ $pendingOrders > 0 ? 'Chờ xử lý • Bấm để duyệt' : 'Không có đơn chờ xử lý' }}</span>
+                </span>
+                <strong class="pending-alert-count">{{ $pendingOrders }}</strong>
             </a>
+        </div>
+
+        @if($ops)
+            @include('admin.partials.ops_panel')
+        @endif
+
+        {{-- Chọn ngày / khoảng thời gian cho số liệu thống kê --}}
+        @php
+            $periodParams = $range ? ['from' => $range[0]->format('Y-m-d'), 'to' => $range[1]->format('Y-m-d')] : [];
+            $periodLabel = !$range ? 'Toàn bộ thời gian'
+                : ($range[0]->isSameDay($range[1]) ? 'Ngày ' . $range[0]->format('d/m/Y') : 'Từ ' . $range[0]->format('d/m/Y') . ' đến ' . $range[1]->format('d/m/Y'));
+            $chartLabel = !$range ? '7 ngày qua' : mb_strtolower($periodLabel);
+            $keep = request()->only('location_id');
+            $presets = [
+                'Hôm nay' => [now(), now()],
+                'Hôm qua' => [now()->subDay(), now()->subDay()],
+                '7 ngày' => [now()->subDays(6), now()],
+                '30 ngày' => [now()->subDays(29), now()],
+                'Tháng này' => [now()->startOfMonth(), now()],
+            ];
+        @endphp
+        <div id="thong-ke" class="period-bar">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <a href="{{ route('admin.dashboard', $keep) }}#thong-ke" class="period-chip {{ !$range ? 'active' : '' }}">Tất cả</a>
+                @foreach($presets as $name => [$start, $end])
+                    @php $params = ['from' => $start->format('Y-m-d'), 'to' => $end->format('Y-m-d')]; @endphp
+                    <a href="{{ route('admin.dashboard', $keep + $params) }}#thong-ke" class="period-chip {{ $periodParams === $params ? 'active' : '' }}">{{ $name }}</a>
+                @endforeach
+            </div>
+            <form method="GET" action="{{ route('admin.dashboard') }}#thong-ke" class="d-flex flex-wrap align-items-center gap-2">
+                @foreach($keep as $key => $value)
+                    <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+                @endforeach
+                <label for="period-from">Từ ngày</label>
+                <input type="date" id="period-from" name="from" value="{{ $periodParams['from'] ?? '' }}">
+                <label for="period-to">đến</label>
+                <input type="date" id="period-to" name="to" value="{{ $periodParams['to'] ?? '' }}">
+                <button type="submit" class="period-chip active">Xem</button>
+            </form>
+            <div class="period-note">
+                <b>{{ $periodLabel }}</b> • tính theo ngày đặt đơn. Muốn xem một ngày, chỉ cần chọn "Từ ngày". Kho vé và khách hàng là tổng hiện có.
+            </div>
         </div>
 
         {{-- Hàng 1: Kho vé - Khách hàng - Hoàn thành --}}
@@ -54,7 +124,7 @@
                     <div class="card-body text-center">
                         <h6 class="text-uppercase mb-3 fw-bold small" style="color: #198754;">Hoàn thành</h6>
                         <h3 class="fw-bold mb-2" style="color: #198754;">{{ $completedOrders }}</h3>
-                        <a href="{{ route('admin.bookings.index', ['status' => 'completed']) }}"
+                        <a href="{{ route('admin.bookings.index', ['status' => 'completed'] + $periodParams) }}"
                             class="small text-decoration-none" style="color: #198754;">
                             <i class="bi bi-trophy-fill"></i> Xem tất cả
                         </a>
@@ -70,7 +140,9 @@
                     <div class="card-body text-center">
                         <h6 class="text-muted text-uppercase mb-3 fw-bold small">Doanh thu vé</h6>
                         <h3 class="text-primary fw-bold mb-2">{{ number_format($totalRevenue) }} đ</h3>
-                        <div class="small text-success"><i class="bi bi-graph-up-arrow"></i> Đã thanh toán</div>
+                        <a href="{{ route('admin.bookings.index', ['revenue' => 1] + $periodParams) }}" class="small text-success text-decoration-none stretched-link">
+                            <i class="bi bi-graph-up-arrow"></i> Đã thanh toán • Xem các đơn
+                        </a>
                     </div>
                 </div>
             </div>
@@ -80,7 +152,7 @@
                     <div class="card-body text-center">
                         <h6 class="text-uppercase mb-3 fw-bold small text-secondary">Hoàn tiền</h6>
                         <h3 class="text-secondary fw-bold mb-2">{{ $refundedOrders }}</h3>
-                        <a href="{{ route('admin.bookings.index', ['status' => 'refunded']) }}"
+                        <a href="{{ route('admin.bookings.index', ['status' => 'refunded'] + $periodParams) }}"
                             class="small text-secondary text-decoration-none">
                             <i class="bi bi-arrow-counterclockwise"></i> Xem tất cả
                         </a>
@@ -93,7 +165,7 @@
                     <div class="card-body text-center">
                         <h6 class="text-uppercase mb-3 fw-bold small text-danger">Đã hủy</h6>
                         <h3 class="text-danger fw-bold mb-2">{{ $cancelledOrders }}</h3>
-                        <a href="{{ route('admin.bookings.index', ['status' => 'cancelled']) }}"
+                        <a href="{{ route('admin.bookings.index', ['status' => 'cancelled'] + $periodParams) }}"
                             class="small text-danger text-decoration-none">
                             <i class="bi bi-x-circle-fill"></i> Xem tất cả
                         </a>
@@ -101,7 +173,6 @@
                 </div>
             </div>
         </div>
-    </div>
 
     {{-- 2. BIỂU ĐỒ CỘT + TRÒN --}}
     <div class="row">
@@ -109,8 +180,7 @@
         <div class="col-md-8 mb-4">
             <div class="card bg-white border-light shadow-sm h-100">
                 <div class="card-header bg-transparent border-0 mt-3 ms-3">
-                    <h5 class="text-dark fw-bold"><i class="bi bi-bar-chart-line me-2 text-primary"></i>Doanh thu 7 ngày
-                        qua</h5>
+                    <h5 class="text-dark fw-bold"><i class="bi bi-bar-chart-line me-2 text-primary"></i>Doanh thu {{ $chartLabel }}</h5>
                 </div>
                 <div class="card-body">
                     <canvas id="revenueChart" style="max-height: 350px;"></canvas>
@@ -142,7 +212,7 @@
             <div class="card bg-white border-light shadow-sm h-100">
                 <div class="card-header bg-transparent border-0 mt-3 ms-3">
                     <h5 class="text-dark fw-bold"><i class="bi bi-graph-up text-success me-2"></i>Xu hướng lượng đơn
-                        hàng 7 ngày qua</h5>
+                        hàng {{ $chartLabel }}</h5>
                 </div>
                 <div class="card-body">
                     <canvas id="lineChart" style="max-height: 300px;"></canvas>
@@ -243,7 +313,7 @@
                     backgroundColor: '#0dcaf0',
                     hoverBackgroundColor: '#0aa2c0',
                     borderRadius: 5,
-                    barThickness: 35
+                    maxBarThickness: 35
                 }]
             },
             options: {

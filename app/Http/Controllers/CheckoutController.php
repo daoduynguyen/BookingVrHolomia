@@ -50,7 +50,20 @@ class CheckoutController extends Controller
             'customerInfo' => $customerInfo,
             'lastBookingDate' => $lastBookingDate,
             'lastSlotId' => $lastSlotId,
-        ]);
+        ] + $this->bankSettings());
+    }
+
+    // Tài khoản nhận chuyển khoản, dùng chung cho form đặt vé và trang QR
+    private function bankSettings(): array
+    {
+        $settings = \App\Models\Setting::whereIn('key', ['bank_bin', 'bank_account', 'bank_name', 'bank_owner'])->pluck('value', 'key');
+
+        return [
+            'bankBin' => !empty($settings['bank_bin']) ? $settings['bank_bin'] : '970418',
+            'bankAccount' => !empty($settings['bank_account']) ? $settings['bank_account'] : '8860075445',
+            'bankName' => !empty($settings['bank_name']) ? $settings['bank_name'] : 'BIDV',
+            'bankOwner' => !empty($settings['bank_owner']) && $settings['bank_owner'] !== 'HOLOMIA VR' ? $settings['bank_owner'] : 'NGUYEN',
+        ];
     }
 
     // 2. Lưu thông tin vào Giỏ hàng -> Chuyển sang trang Giỏ hàng để check mã giảm giá
@@ -61,6 +74,7 @@ class CheckoutController extends Controller
             'customer_name' => 'required',
             'customer_phone' => 'required',
             'ticket_id' => 'required|exists:tickets,id',
+            'location_id' => 'required|exists:locations,id',
             'slot_id' => 'nullable|exists:time_slots,id',
         ]);
 
@@ -69,6 +83,10 @@ class CheckoutController extends Controller
         // Không cho đặt vé đã bị ẩn/ngừng hoạt động
         if ($ticket->status !== 'active') {
             return back()->with('error', __('messages.ticket_unavailable'))->withInput();
+        }
+
+        if (!$ticket->locations()->whereKey($request->location_id)->exists()) {
+            return back()->with('error', 'Địa điểm đã chọn không áp dụng cho trò chơi này.')->withInput();
         }
 
         $date = Carbon::parse($request->booking_date);
@@ -106,6 +124,8 @@ class CheckoutController extends Controller
             unset($cart[$request->replace_cart_id]);
         }
         $totalQuantitySubmitted = 0;
+        // Chỉ chốt đơn ngay khi giỏ đang trống, tránh thanh toán nhầm vé khách chưa xem lại.
+        $checkoutNow = $request->boolean('checkout_now') && empty($cart) && !$request->has('replace_cart_id');
 
         // Now process type and base price
         if ($ticket->ticket_types && is_array($ticket->ticket_types) && count($ticket->ticket_types) > 0 && is_array($submittedTypes)) {
@@ -128,7 +148,7 @@ class CheckoutController extends Controller
                         $finalPrice += $basePrice * $surchargeRate;
                     }
 
-                    $cartKey = $ticket->id . '_' . $date->format('Ymd') . '_' . ($request->slot_id ?? 'none') . '_' . $typeName;
+                    $cartKey = $ticket->id . '_' . $request->location_id . '_' . $date->format('Ymd') . '_' . ($request->slot_id ?? 'none') . '_' . $typeName;
 
                     if (isset($cart[$cartKey])) {
                         $cart[$cartKey]['quantity'] += $qty;
@@ -145,7 +165,8 @@ class CheckoutController extends Controller
                             "quantity" => $qty,
                             "price" => $finalPrice,
                             "image" => $ticket->image ?? $ticket->image_url,
-                            "booking_date" => $request->booking_date,
+                        "booking_date" => $request->booking_date,
+                        "location_id" => $request->location_id,
                             "slot_id" => $request->slot_id,
                             "coupon_code" => $couponCode,
                             "discount" => $calculateDiscount($finalPrice * $qty, $couponCode),
@@ -165,7 +186,7 @@ class CheckoutController extends Controller
                 $finalPrice += $basePrice * $surchargeRate;
             }
 
-            $cartKey = $ticket->id . '_' . $date->format('Ymd') . '_' . ($request->slot_id ?? 'none') . '_base';
+            $cartKey = $ticket->id . '_' . $request->location_id . '_' . $date->format('Ymd') . '_' . ($request->slot_id ?? 'none') . '_base';
 
             if (isset($cart[$cartKey])) {
                 $cart[$cartKey]['quantity'] += $qty;
@@ -182,7 +203,8 @@ class CheckoutController extends Controller
                     "quantity" => $qty,
                     "price" => $finalPrice,
                     "image" => $ticket->image ?? $ticket->image_url,
-                    "booking_date" => $request->booking_date,
+            "booking_date" => $request->booking_date,
+            "location_id" => $request->location_id,
                     "slot_id" => $request->slot_id,
                     "coupon_code" => $couponCode,
                     "discount" => $calculateDiscount($finalPrice * $qty, $couponCode),
@@ -195,12 +217,25 @@ class CheckoutController extends Controller
             return back()->with('error', __('messages.select_at_least_one'))->withInput();
         }
 
-        session(['customer_info' => $request->only(['customer_name', 'customer_phone', 'customer_email', 'payment_method', 'shipping_address', 'note']), 'last_booking_date' => $request->booking_date, 'last_slot_id' => $request->slot_id]);
+        session(['customer_info' => $request->only(['customer_name', 'customer_phone', 'customer_email', 'payment_method', 'shipping_address', 'note', 'location_id']), 'last_booking_date' => $request->booking_date, 'last_slot_id' => $request->slot_id]);
         session()->put('cart', $cart);
 
         if (!session()->has('cart_created_at')) {
             session(['cart_created_at' => time()]);
         }
+
+        if ($checkoutNow) {
+            $response = $this->finalPayment();
+
+            // Giỏ còn lại nghĩa là chốt đơn thất bại: dọn đi để bấm lại không bị cộng dồn số lượng.
+            if (session()->has('cart')) {
+                session()->forget(['cart', 'cart_created_at']);
+                return $response->withInput();
+            }
+
+            return $response;
+        }
+
         return redirect()->route('cart.index')->with('success', __('messages.saved_to_cart'));
     }
 
@@ -273,16 +308,16 @@ class CheckoutController extends Controller
             }
 
             $ticketId = $firstItem['id'] ?? $firstItem['ticket_id'] ?? null;
-            $locationId = null;
+            $locationId = $firstItem['location_id'] ?? null;
 
             // Xác định Location cho Trang chính
             $mainLocation = \App\Models\Location::where('slug', 'trang-chinh')
                 ->orWhere('name', 'like', '%Trang chính%')
                 ->first();
 
-            if ($mainLocation) {
+            if (!$locationId && $mainLocation) {
                 $locationId = $mainLocation->id;
-            } elseif (!empty($cart)) {
+            } elseif (!$locationId && !empty($cart)) {
                 $firstItem = reset($cart); // Lấy món đầu tiên trong giỏ
 
                 // Quét tìm ID vé (có thể là 'id', 'ticket_id', hoặc chính là cái key của mảng $cart)
@@ -538,11 +573,7 @@ class CheckoutController extends Controller
                 abort(403);
         }
 
-        $settings = \App\Models\Setting::whereIn('key', ['bank_bin', 'bank_account', 'bank_name', 'bank_owner'])->pluck('value', 'key');
-        $bankBin = !empty($settings['bank_bin']) ? $settings['bank_bin'] : '970418';
-        $bankAccount = !empty($settings['bank_account']) ? $settings['bank_account'] : '8860075445';
-        $bankName = !empty($settings['bank_name']) ? $settings['bank_name'] : 'BIDV';
-        $bankOwner = !empty($settings['bank_owner']) && $settings['bank_owner'] !== 'HOLOMIA VR' ? $settings['bank_owner'] : 'NGUYEN';
+        ['bankBin' => $bankBin, 'bankAccount' => $bankAccount, 'bankName' => $bankName, 'bankOwner' => $bankOwner] = $this->bankSettings();
 
         $refCode = 'DH' . $order->id;
         $amount = $order->total_amount;

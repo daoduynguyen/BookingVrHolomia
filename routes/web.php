@@ -148,6 +148,8 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin']], function 
         // Dashboard
         Route::get('/', [AdminController::class, 'index'])->name('dashboard');
         Route::get('/dashboard', [AdminController::class, 'index']);
+        Route::get('/dashboard/live', [\App\Http\Controllers\Admin\ShiftOperationsController::class, 'live'])->name('dashboard.live');
+        Route::post('/dashboard/handover', [\App\Http\Controllers\Admin\ShiftOperationsController::class, 'handover'])->name('dashboard.handover');
         Route::get('/export/orders', [AdminController::class, 'exportOrders'])->name('export.orders');
 
         // Quản lý khung giờ

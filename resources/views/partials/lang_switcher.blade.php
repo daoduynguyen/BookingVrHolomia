@@ -46,16 +46,16 @@
         background: rgba(255, 255, 255, 0.14);
         border: 1.5px solid rgba(56, 189, 248, 0.35);
         color: #ffffff;
-        border-radius: 999px;
-        padding: 0.42rem 0.85rem;
-        font-size: 0.9rem;
+        border-radius: 8px;
+        padding: 0.625rem 0.875rem;
+        font-size: 0.875rem;
         font-weight: 600;
         display: flex;
         align-items: center;
         gap: 6px;
         cursor: pointer;
         transition: all 0.22s ease;
-        line-height: 1;
+        line-height: 1.25rem;
         white-space: nowrap;
     }
 
@@ -115,7 +115,7 @@
     .lang-item {
         color: rgba(255, 255, 255, 0.95) !important;
         border-radius: 9px;
-        font-size: 0.95rem;
+        font-size: 0.875rem;
         font-weight: 500;
         padding: 0.55rem 0.9rem !important;
         display: flex;

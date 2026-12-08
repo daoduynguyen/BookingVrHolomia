@@ -14,7 +14,7 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <style>
-        body { font-family: {{ $langConfig['font_family'] }}; }
+        body { font-family: {!! $langConfig['font_family'] !!}; }
         .star { cursor: pointer; font-size: 1.5rem; color: #e0e0e0; transition: 0.2s; }
         .star.active, .star:hover { color: #ffc107; }
         .rating-item { padding: 12px 8px; text-align: center; }

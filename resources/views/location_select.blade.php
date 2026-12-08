@@ -10,13 +10,13 @@
     <title>Chọn cơ sở – Holomia VR</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family={{ $langConfig['font'] }}&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family={{ $langConfig['font'] }}&display=swap" rel="stylesheet">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
             min-height: 100vh;
-            font-family: {{ $langConfig['font_family'] }};
+            font-family: {!! $langConfig['font_family'] !!};
             background: linear-gradient(135deg, #0d1b4b 0%, #0a2a6e 40%, #0055c4 100%);
             display: flex;
             align-items: center;
@@ -58,7 +58,7 @@
         }
 
         .brand-logo {
-            font-family: 'Orbitron', monospace;
+            font-family: 'Plus Jakarta Sans', 'Be Vietnam Pro', sans-serif;
             font-size: 2.2rem;
             font-weight: 900;
             color: #0d1b4b;
@@ -181,6 +181,15 @@
         @media (max-width: 500px) {
             .location-grid { grid-template-columns: 1fr; }
             .location-card { padding: 30px 20px; }
+        }
+        /* Đồng bộ font, cỡ chữ, nút với Holomia-website */
+        h1, h2, h3, .brand-logo { font-family: 'Plus Jakarta Sans', 'Be Vietnam Pro', sans-serif; letter-spacing: -0.025em; }
+        .form-header h2 { font-size: 1.875rem; font-weight: 800; line-height: 1.15; }
+        .form-header p, .form-label, .form-control, .link-blue, .link-muted { font-size: 0.875rem; }
+        .form-control { padding: 10px 14px; border-radius: 8px; line-height: 1.25rem; }
+        .btn-login, .btn-register, .btn-social, .btn-confirm {
+            font-family: inherit; font-size: 0.875rem; font-weight: 600; line-height: 1.25rem;
+            letter-spacing: 0; text-transform: none; padding: 10px 20px; border-radius: 8px; gap: 8px;
         }
     </style>
 </head>

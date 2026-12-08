@@ -21,7 +21,7 @@ return [
             'native' => 'Tiếng Việt',
             'flag' => '🇻🇳',
             'flag_code' => 'vn', // ← THÊM
-            'font' => 'Be+Vietnam+Pro:wght@300;400;500;600',
+            'font' => 'Be+Vietnam+Pro:wght@300;400;500;600;700',
             'font_family' => "'Be Vietnam Pro', sans-serif",
             'html_lang' => 'vi',
             'direction' => 'ltr',
@@ -31,8 +31,8 @@ return [
             'native' => 'English',
             'flag' => '🇬🇧',
             'flag_code' => 'gb', // ← THÊM
-            'font' => 'Inter:wght@300;400;500;600',
-            'font_family' => "'Inter', sans-serif",
+            'font' => 'Be+Vietnam+Pro:wght@300;400;500;600;700',
+            'font_family' => "'Be Vietnam Pro', sans-serif",
             'html_lang' => 'en',
             'direction' => 'ltr',
         ],

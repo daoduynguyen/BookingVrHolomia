@@ -18,7 +18,7 @@ class SettingsController extends Controller
         $ui = $user->ui_settings ?? [];
         if (isset($ui['font_size']) && !is_numeric($ui['font_size'])) {
             $legacyMap = ['small' => 13, 'medium' => 15, 'large' => 17];
-            $ui['font_size'] = $legacyMap[$ui['font_size']] ?? 15;
+            $ui['font_size'] = $legacyMap[$ui['font_size']] ?? 16;
             $user->update(['ui_settings' => $ui]);
         }
 

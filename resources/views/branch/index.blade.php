@@ -11,10 +11,10 @@ $langConfig = config('i18n.supported.' . $locale, config('i18n.supported.vi'));
     <title>{{ $location->name }} - Holomia VR World</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-    <link href="https://fonts.googleapis.com/css2?family={{ $langConfig['font'] }}&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family={{ $langConfig['font'] }}&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link href="{{ asset('css/style.css') }}" rel="stylesheet">
     <style>
-        body { font-family: {{ $langConfig['font_family'] }}; }
+        body { font-family: {!! $langConfig['font_family'] !!}; }
         :root { var(--primary: {{ $location->color ?? '#0d6efd' }}); }
         .hero-section {
             height: 600px;

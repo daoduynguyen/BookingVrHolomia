@@ -17,7 +17,7 @@
         margin: 0 auto;
         background: #fff;
         color: #111827;
-        font-family: {{ config('i18n.supported.' . app()->getLocale())['font_family'] ?? "'Be Vietnam Pro', sans-serif" }};
+        font-family: {!! config('i18n.supported.' . app()->getLocale())['font_family'] ?? "'Be Vietnam Pro', sans-serif" !!};
         font-size: 12px;
         line-height: 1.35;
         padding: 12px;

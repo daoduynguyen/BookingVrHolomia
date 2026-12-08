@@ -1,4 +1,3 @@
-<!DOCTYPE html>
 @php
     $locale     = app()->getLocale();
     $langConfig = config('i18n.supported.' . $locale, config('i18n.supported.vi'));
@@ -15,9 +14,9 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
 
     <link href="{{ asset('css/style.css') }}" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family={{ $langConfig['font'] }}&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family={{ $langConfig['font'] }}&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-    <style> body { font-family: {{ $langConfig['font_family'] }}; } </style>
+    <style> body { font-family: {!! $langConfig['font_family'] !!}; } </style>
     {{-- Thêm SweetAlert2 để thông báo đẹp --}}
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
@@ -42,7 +41,7 @@
     </style>
 </head>
 
-<body class="bg-light text-dark">
+<body class="bg-light text-dark holomia-home">
 
     @include('partials.navbar')
 
@@ -66,99 +65,115 @@
     <!-- THANH TÌM KIẾM NỔI -->
     @include('partials.search_bar')
 
-    <div class="container pb-5">
+    <div class="container pb-5" id="list-games">
+        <section class="featured-picker">
+            <form action="{{ route('ticket.shop') }}#list-games" method="GET">
+                @if(request('keyword'))
+                    <input type="hidden" name="keyword" value="{{ request('keyword') }}">
+                @endif
+                {{-- Đứng trước các nút lọc để nút được bấm ghi đè giá trị này --}}
+                <input type="hidden" name="category" value="{{ request('category') }}">
 
-        <div class="row g-4">
-            @foreach($tickets as $index => $ticket)
-                <div class="col-md-4" data-aos="fade-up" data-aos-delay="{{ ($index % 3) * 100 }}">
-                    <div
-                        class="card h-100 card-game overflow-hidden rounded-4 border-0 {{ $ticket->status == 'maintenance' ? 'card-maintenance' : '' }}">
-
-                        <div class="position-relative">
-                            <img src="{{ $ticket->image_url ?? 'https://via.placeholder.com/640x480' }}"
-                                class="card-img-top" alt="{{ $ticket->name }}" style="height: 240px; object-fit: cover;">
-
-                            {{-- Tem BẢO TRÌ nằm chéo đè lên ảnh --}}
-                            @if($ticket->status == 'maintenance')
-                                <div class="maintenance-overlay">🔧 BẢO TRÌ</div>
-                            @endif
-
-                            {{-- Badge rating góc trên phải --}}
-                            <a href="{{ route('ticket.reviews', $ticket->id) }}" 
-                               class="position-absolute top-0 end-0 m-3 badge bg-warning text-dark shadow rounded-pill px-3 py-2 text-decoration-none" 
-                               style="cursor: pointer; transition: 0.2s;"
-                               onmouseover="this.style.transform='scale(1.1)'"
-                               onmouseout="this.style.transform='scale(1)'">
-                                <i class="bi bi-star-fill text-dark"></i> {{ $ticket->avg_rating }}
-                            </a>
-
-                            {{-- NÚT THẢ TIM góc trên trái --}}
-                            <button
-                                class="btn btn-light rounded-circle position-absolute top-0 start-0 m-3 shadow-sm btn-wishlist btn-toggle-wishlist-global"
-                                data-id="{{ $ticket->id }}" title="Thêm vào yêu thích">
-                                @if(Auth::check() && Auth::user()->favorites->contains($ticket->id))
-                                    <i class="bi bi-heart-fill text-danger fs-5"></i>
-                                @else
-                                    <i class="bi bi-heart text-danger fs-5"></i>
-                                @endif
-                            </button>
-                        </div>
-
-                        <div class="card-body d-flex flex-column p-4">
-                            {{-- Danh mục + lượt chơi --}}
-                            <div class="d-flex justify-content-between align-items-center mb-3">
-                                <span
-                                    class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill">{{ $ticket->category->name }}</span>
-                                <small class="text-muted fw-bold" style="font-size: 0.8rem;">
-                                    <i class="bi bi-person-check-fill text-secondary"></i>
-                                    {{ number_format($ticket->play_count) }} {{ __('shop.views') ?? 'lượt' }}
-                                </small>
-                            </div>
-
-                            <h5 class="card-title fw-bold mb-2 text-truncate" title="{{ $ticket->name }}"
-                                style="font-size: 1.2rem;">
-                                {{ $ticket->name }}
-                            </h5>
-
-                            <p class="small text-muted mb-4 fw-medium ">
-                                <i class="bi bi-geo-alt-fill text-danger me-1"></i>
-                                {{ $ticket->locations->pluck('name')->join(', ') ?: __('shop.multiple_branches') }}
-                            </p>
-
-                            <div class="mt-auto pt-3 border-top border-light">
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <span
-                                        class="small text-muted fw-medium">{{ __('shop.price_from') ?? 'Giá vé từ:' }}</span>
-                                    <span class="fw-bold text-primary fs-5">{{ number_format($ticket->price) }}đ</span>
-                                </div>
-                            </div>
-
-                            @if($ticket->status == 'maintenance')
-                                <button class="btn btn-secondary w-100 fw-bold py-2 text-uppercase shadow-sm mt-3"
-                                    disabled>{{ __('shop.maintenance') }}</button>
-                            @else
-                                <div class="d-flex gap-2 mt-3">
-                                    <a href="{{ route('ticket.show', $ticket->id) }}"
-                                        class="btn btn-primary flex-grow-1 fw-bold py-2 text-uppercase shadow-sm d-flex align-items-center justify-content-center">
-                                        {{ __('shop.book_now') }}
-                                    </a>
-                                    <a href="{{ route('cart.add', $ticket->id) }}"
-                                        class="btn btn-outline-primary fw-bold py-2 px-3 shadow-sm"
-                                        title="{{ __('shop.add_to_cart') ?? 'Thêm vào giỏ' }}">
-                                        <i class="bi bi-cart-plus fs-5"></i>
-                                    </a>
-                                    <a href="{{ route('ticket.show', $ticket->id) }}"
-    class="btn btn-outline-primary fw-bold py-2 px-3 shadow-sm"
-    title="Xem chi tiết">
-    <i class="bi bi-eye fs-5"></i>
-</a>
-                                </div>
-                            @endif
-                        </div>
+                <div class="featured-picker-heading">
+                    <span class="booking-step-number">1</span>
+                    <div>
+                        <h2 class="text-white fw-bold mb-1">{{ __('shop.picker_title') }}</h2>
+                        <p class="text-secondary mb-0">{{ __('shop.picker_hint') }}</p>
+                    </div>
+                    <div class="featured-filters" aria-label="{{ __('shop.filter_category') }}">
+                        <button type="submit" name="category" value="" class="{{ request('category') ? '' : 'active' }}">{{ __('shop.all_categories') }}</button>
+                        @foreach($categories as $category)
+                            <button type="submit" name="category" value="{{ $category->id }}" class="{{ request('category') == $category->id ? 'active' : '' }}">{{ $category->name }}</button>
+                        @endforeach
                     </div>
                 </div>
-            @endforeach
-        </div>
+                <div class="featured-location-picker">
+                    <label for="featured-location"><i class="bi bi-geo-alt-fill me-1"></i> {{ __('shop.filter_location') }}</label>
+                    <select id="featured-location" name="location_id" class="form-select" onchange="this.form.submit()">
+                        <option value="">{{ __('shop.all_locations') }}</option>
+                        @foreach($globalLocations as $location)
+                            <option value="{{ $location->id }}" @selected(request('location_id') == $location->id)>
+                                {{ $location->name }}{{ $location->address ? ' · ' . $location->address : '' }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+            </form>
+
+            <div class="row g-4 featured-game-grid">
+                @foreach($tickets as $index => $ticket)
+                    <div class="col-12 col-sm-6 col-lg-4 col-xxl-3" data-aos="fade-up" data-aos-delay="{{ ($index % 4) * 100 }}">
+                        <div class="card h-100 card-game featured-game-card overflow-hidden rounded-4 border-0 {{ $ticket->status == 'maintenance' ? 'card-maintenance' : '' }}"
+                            data-ticket-url="{{ route('booking.form', array_filter(['id' => $ticket->id, 'location_id' => request('location_id')])) }}"
+                            @if($ticket->status != 'maintenance') role="link" tabindex="0" @endif>
+
+                            <div class="position-relative">
+                                <img src="{{ $ticket->image_url ?? 'https://via.placeholder.com/640x480' }}"
+                                    class="card-img-top" alt="{{ $ticket->name }}" style="height: 180px; object-fit: cover;">
+
+                                @if($ticket->status == 'maintenance')
+                                    <div class="maintenance-overlay">{{ __('shop.maintenance') }}</div>
+                                @endif
+
+                                <a href="{{ route('ticket.reviews', $ticket->id) }}"
+                                    class="position-absolute top-0 end-0 m-3 badge bg-warning text-dark shadow rounded-pill px-3 py-2 text-decoration-none">
+                                    <i class="bi bi-star-fill text-dark"></i> {{ $ticket->avg_rating }}
+                                </a>
+
+                                {{-- NÚT THẢ TIM góc trên trái --}}
+                                <button type="button"
+                                    class="btn btn-light rounded-circle position-absolute top-0 start-0 m-3 shadow-sm btn-wishlist btn-toggle-wishlist-global"
+                                    data-id="{{ $ticket->id }}" title="Thêm vào yêu thích">
+                                    @if(Auth::check() && Auth::user()->favorites->contains($ticket->id))
+                                        <i class="bi bi-heart-fill text-danger fs-5"></i>
+                                    @else
+                                        <i class="bi bi-heart text-danger fs-5"></i>
+                                    @endif
+                                </button>
+                            </div>
+
+                            <div class="card-body d-flex flex-column p-3">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill">{{ $ticket->category->name }}</span>
+                                    <small class="text-muted fw-bold" style="font-size: 0.8rem;">
+                                        <i class="bi bi-person-check-fill text-secondary"></i>
+                                        {{ number_format($ticket->play_count) }} {{ __('shop.plays') }}
+                                    </small>
+                                </div>
+
+                                <h5 class="card-title fw-bold mb-2 text-truncate" title="{{ $ticket->name }}">{{ $ticket->name }}</h5>
+
+                                <p class="small text-secondary mb-3">{{ Str::limit(strip_tags($ticket->description ?? __('shop.default_desc')), 110) }}</p>
+
+                                <div class="mt-auto pt-3 border-top border-light">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="small text-muted fw-medium">{{ __('shop.price_from') }}</span>
+                                        <span class="fw-bold text-primary fs-5">{{ number_format($ticket->price) }}đ</span>
+                                    </div>
+                                </div>
+
+                                @if($ticket->status == 'maintenance')
+                                    <button class="btn btn-secondary w-100" disabled>{{ __('shop.maintenance') }}</button>
+                                @else
+                                    <div class="d-flex gap-2">
+                                        <a href="{{ route('ticket.show', $ticket->id) }}" class="btn btn-outline-primary btn-sm flex-grow-1">
+                                            <i class="bi bi-eye me-1"></i> {{ __('shop.view_info') }}
+                                        </a>
+                                        <a href="{{ route('cart.add', $ticket->id) }}" class="btn btn-outline-primary btn-sm px-3" title="{{ __('shop.add_to_cart') }}" aria-label="{{ __('shop.add_to_cart') }}">
+                                            <i class="bi bi-cart-plus"></i>
+                                        </a>
+                                    </div>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+
+            @if($tickets->isEmpty())
+                <p class="text-secondary text-center py-4 mb-0">{{ __('shop.no_results') }}</p>
+            @endif
+        </section>
 
         <div class="d-flex justify-content-center mt-5">
             {{ $tickets->links('pagination::bootstrap-5') }}
@@ -172,6 +187,15 @@
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
     <script>
         AOS.init({ once: true, duration: 800, offset: 50 });
+
+        // Bấm vào thẻ để đặt vé (giống trang chủ); các nút bên trong thẻ giữ chức năng riêng
+        document.querySelectorAll('.featured-game-card[role="link"]').forEach(card => {
+            const open = event => {
+                if (!event.target.closest('a, button')) window.location.href = card.dataset.ticketUrl;
+            };
+            card.addEventListener('click', open);
+            card.addEventListener('keydown', event => { if (event.key === 'Enter') open(event); });
+        });
 
         // Script tọa độ ánh sáng Card Glow
         document.querySelectorAll('.card-game').forEach(card => {

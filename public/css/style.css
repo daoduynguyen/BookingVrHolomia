@@ -2,7 +2,7 @@
    HOLOMIA VR — DESIGN SYSTEM v3
    Chuyên nghiệp · Thân thiện · Dễ nhìn · Màu xanh chủ đạo
    ========================================================================== */
-@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
 
 /* --------------------------------------------------------------------------
    1. DESIGN TOKENS
@@ -140,7 +140,7 @@ a { transition: color var(--duration) var(--ease); }
     transition: box-shadow var(--duration) var(--ease);
 }
 .navbar:not(.holomia-navbar) .navbar-brand {
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Be Vietnam Pro', sans-serif;
     font-weight: 900;
     font-size: 1.45rem;
     color: var(--primary) !important;
@@ -405,6 +405,329 @@ body.dark-mode .card-game::before {
 }
 
 /* --------------------------------------------------------------------------
+   HOLOMIA WEBSITE VISUAL LANGUAGE
+   Shared with Holomia-website: deep navy canvas, cyan interaction accent,
+   warm amber CTA, Jakarta display type and generous 8px spacing rhythm.
+   -------------------------------------------------------------------------- */
+:root {
+    --primary: #00b8d4;
+    --primary-dark: #0097a7;
+    --primary-light: rgba(0, 229, 255, 0.12);
+    --primary-glow: rgba(0, 229, 255, 0.2);
+    --accent: #f59e0b;
+    --bg-page: #0b0f19;
+    --bg-card: #111827;
+    --bg-input: #172033;
+    --bg-subtle: #111827;
+    --text-heading: #f8fafc;
+    --text-body: #cbd5e1;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --text-price: #fbbf24;
+    --border: rgba(255,255,255,0.1);
+    --border-hover: rgba(0,229,255,0.45);
+    --shadow-xs: 0 1px 3px rgba(0,0,0,.2);
+    --shadow-sm: 0 8px 24px rgba(0,0,0,.18);
+    --shadow-lg: 0 20px 45px rgba(0,0,0,.3);
+    --shadow-primary: 0 8px 24px rgba(0,184,212,.2);
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+}
+
+body {
+    background: var(--bg-page) !important;
+    color: var(--text-body) !important;
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+}
+
+h1, h2, h3, h4, h5, h6 { font-family: 'Plus Jakarta Sans', 'Be Vietnam Pro', sans-serif; }
+.container { max-width: 1200px; }
+.card { background: var(--bg-card) !important; border-color: var(--border) !important; }
+.card h1, .card h2, .card h3, .card h4, .card h5, .card h6 { color: var(--text-heading) !important; }
+.card:hover { border-color: rgba(0,229,255,.35) !important; }
+.card-body .border-top { border-color: var(--border) !important; }
+.btn-primary, .btn-info { background: var(--accent) !important; color: #0b0f19 !important; box-shadow: 0 8px 24px rgba(245,158,11,.2) !important; }
+.btn-primary:hover, .btn-info:hover { background: #fbbf24 !important; color: #0b0f19 !important; }
+.btn-outline-primary { border-color: #00e5ff !important; color: #00e5ff !important; }
+.btn-outline-primary:hover { background: #00e5ff !important; color: #0b0f19 !important; }
+.text-primary, .text-info { color: #00e5ff !important; }
+.text-dark { color: #e2e8f0 !important; }
+.text-secondary { color: #94a3b8 !important; }
+.text-muted { color: #64748b !important; }
+.bg-light { background: var(--bg-page) !important; }
+.bg-white { background: var(--bg-card) !important; }
+.bg-secondary { background: #1e293b !important; color: #cbd5e1 !important; }
+.bg-black { background: #070b12 !important; }
+.navbar .navbar-toggler-icon { filter: invert(1); }
+
+.home-hero {
+    min-height: 560px;
+    background-position: center right !important;
+}
+.home-hero-overlay {
+    background: linear-gradient(90deg, rgba(11,15,25,.98) 0%, rgba(11,15,25,.88) 38%, rgba(11,15,25,.2) 78%, rgba(11,15,25,.05) 100%);
+}
+.home-hero-title {
+    color: #f8fafc;
+    letter-spacing: .04em !important;
+    text-shadow: 0 8px 30px rgba(0,0,0,.35);
+}
+.home-hero-copy { color: #cbd5e1 !important; }
+.home-hero .text-primary { color: #00e5ff !important; }
+.section-title { letter-spacing: .02em; }
+.search-bar-wrapper .card {
+    background: rgba(17,24,39,.94) !important;
+    border: 1px solid rgba(255,255,255,.12) !important;
+    box-shadow: 0 20px 45px rgba(0,0,0,.3) !important;
+}
+.search-bar-wrapper label { color: #cbd5e1 !important; }
+.search-bar-wrapper .form-control,
+.search-bar-wrapper .form-control:focus {
+    background: #172033 !important;
+    color: #f8fafc !important;
+    border: 1px solid rgba(255,255,255,.1) !important;
+    box-shadow: none !important;
+}
+.search-bar-wrapper .form-control::placeholder { color: #64748b !important; }
+.card-game .badge.bg-warning {
+    background: #f59e0b !important;
+    color: #0b0f19 !important;
+}
+.card-game .badge.bg-primary.bg-opacity-10 {
+    background: rgba(0,229,255,.12) !important;
+    color: #00e5ff !important;
+    border-color: rgba(0,229,255,.18) !important;
+}
+.holomia-home .container.pb-5 { padding-bottom: 5rem !important; }
+
+/* Compact game grid: keeps two rows visible on a normal desktop viewport. */
+.holomia-home #list-games .row.g-4 {
+    --bs-gutter-x: 1.25rem;
+    --bs-gutter-y: 1.25rem;
+}
+.holomia-home #list-games .card-game .card-img-top {
+    height: 168px !important;
+}
+.holomia-home #list-games .card-game .card-body {
+    padding: 1rem !important;
+}
+.holomia-home #list-games .card-game .card-body .mb-3 {
+    margin-bottom: .55rem !important;
+}
+.holomia-home #list-games .card-game .card-title {
+    font-size: 1rem !important;
+    margin-bottom: .25rem !important;
+}
+.holomia-home #list-games .card-game .card-body p.small {
+    margin-bottom: .7rem !important;
+}
+.holomia-home #list-games .card-game .card-body .mt-auto {
+    padding-top: .65rem !important;
+    margin-bottom: .75rem !important;
+}
+.holomia-home #list-games .card-game .btn {
+    padding-top: .55rem !important;
+    padding-bottom: .55rem !important;
+}
+.featured-picker {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 1.5rem;
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 16px;
+    background: #111827;
+}
+.featured-picker-heading { display: flex; align-items: flex-start; gap: .75rem; margin-bottom: 1.25rem; }
+.featured-picker-heading h2 { font-size: 1.15rem; }
+.featured-filters { display: flex; flex-wrap: wrap; gap: .35rem; margin-left: auto; }
+.featured-filters button {
+    border: 1px solid rgba(255,255,255,.16);
+    border-radius: 999px;
+    padding: .35rem .75rem;
+    background: transparent;
+    color: #cbd5e1;
+    font-size: .72rem;
+}
+.featured-filters button.active, .featured-filters button:hover { background: #00b8d4; color: #07111f; border-color: #00b8d4; }
+.featured-location-picker { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+.featured-location-picker label { color: #cbd5e1; font-size: .85rem; font-weight: 600; white-space: nowrap; }
+.featured-location-picker .form-select { max-width: 360px; background-color: #0b1220 !important; color: #f8fafc !important; border-color: rgba(255,255,255,.16) !important; }
+.featured-game-card { cursor: pointer; border-color: rgba(255,255,255,.14) !important; }
+.featured-game-card.is-selected { border: 2px solid #00e5ff !important; box-shadow: 0 0 0 3px rgba(0,229,255,.12), 0 14px 35px rgba(0,0,0,.25) !important; }
+.featured-game-card .card-title { color: #f8fafc !important; }
+.featured-game-grid { --bs-gutter-x: 1rem; --bs-gutter-y: 1rem; }
+.holomia-home #list-games .featured-game-grid .featured-game-card .card-img-top { height: 170px !important; }
+.featured-picker-footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,.12); }
+.featured-selection-status { color: #94a3b8; font-size: .82rem; }
+.featured-picker-footer .btn:disabled { opacity: .45; }
+@media (max-width: 767.98px) {
+    .home-hero { min-height: 620px; background-position: 65% center !important; }
+    .home-hero-overlay { background: linear-gradient(90deg, rgba(11,15,25,.96), rgba(11,15,25,.7)); }
+    .home-hero-title { font-size: 2.5rem; }
+    .search-bar-wrapper .card { transform: translateY(-28%) !important; }
+    .holomia-home #list-games .card-game .card-img-top { height: 190px !important; }
+    .featured-picker { padding: 1rem; }
+    .featured-picker-heading { flex-wrap: wrap; }
+    .featured-filters { margin-left: 0; width: 100%; }
+    .featured-location-picker, .featured-picker-footer { align-items: stretch; flex-direction: column; }
+    .featured-location-picker .form-select { max-width: none; }
+}
+@media (min-width: 1400px) {
+    .holomia-home #list-games .featured-game-grid .featured-game-card .card-img-top { height: 145px !important; }
+}
+
+/* Sequential booking flow */
+.booking-progress {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    margin: 0 auto 1.5rem;
+    max-width: 920px;
+    color: #64748b;
+    font-size: .78rem;
+    font-weight: 600;
+}
+.booking-progress-item {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    white-space: nowrap;
+}
+.booking-progress-item:not(:last-child)::after {
+    content: '';
+    width: 28px;
+    height: 1px;
+    margin-left: .35rem;
+    background: rgba(255,255,255,.12);
+}
+.booking-progress-item b,
+.booking-step-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #1e293b;
+    color: #94a3b8;
+    font-size: .8rem;
+}
+.booking-progress-item.active,
+.booking-progress-item.complete { color: #00e5ff; }
+.booking-progress-item.active b,
+.booking-progress-item.complete b,
+.booking-step-number {
+    background: #00b8d4;
+    color: #07111f;
+}
+.booking-location-step .card,
+.booking-payment-card,
+#booking-layout .card { border: 1px solid rgba(255,255,255,.1) !important; }
+.booking-location-step .form-select,
+.booking-location-step .form-select:focus {
+    background-color: #0b1220 !important;
+    color: #f8fafc !important;
+    border: 1px solid rgba(255,255,255,.16) !important;
+    box-shadow: 0 0 0 3px rgba(0,229,255,.08) !important;
+}
+.wizard-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(255,255,255,.1);
+}
+.wizard-stage-heading {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    margin-bottom: 1.25rem;
+}
+.wizard-stage-heading h5 { color: #f8fafc !important; }
+.booking-payment-card .wizard-actions { border-top: 0; }
+.booking-summary-card { background: #101827 !important; border: 1px solid rgba(255,255,255,.12) !important; color: #e2e8f0; }
+.legacy-booking-selection { display: none !important; }
+.vue-booking-selector { color: #cbd5e1; }
+.vue-step-heading { display: flex; align-items: center; gap: .75rem; margin-bottom: 1rem; }
+.vue-step-heading > span { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #00b8d4; color: #07111f; font-weight: 800; }
+.vue-step-heading h3 { color: #f8fafc; font-size: 1.05rem; margin: 0; }
+.vue-step-heading p, .vue-label, .vue-slot-title small { color: #94a3b8; font-size: .72rem; margin: .15rem 0 0; }
+.vue-label { display: block; margin-bottom: .35rem; }
+.vue-date-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: .5rem; margin-bottom: 1.15rem; }
+.vue-date-card, .vue-slot-card { border: 1px solid rgba(255,255,255,.12); background: #0b1220; color: #cbd5e1; border-radius: 10px; padding: .55rem .35rem; cursor: pointer; }
+.vue-date-card small, .vue-slot-card small { display: block; color: #94a3b8; font-size: .65rem; }
+.vue-date-card strong, .vue-slot-card strong { color: #f8fafc; display: block; font-size: .78rem; }
+.vue-date-card.selected, .vue-slot-card.selected { border-color: #00e5ff; background: rgba(0,184,212,.16); }
+.vue-date-card.selected strong, .vue-slot-card.selected strong { color: #00e5ff; }
+.vue-slot-title { display: flex; align-items: center; gap: .4rem; margin-bottom: .4rem; font-size: .8rem; font-weight: 600; }
+.vue-slot-title em { margin-left: auto; color: #34d399; font-size: .7rem; font-style: normal; }
+.vue-slot-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
+.vue-slot-card { text-align: left; position: relative; }
+.vue-slot-card::after { content: ''; position: absolute; right: .55rem; top: .65rem; width: 7px; height: 7px; border-radius: 50%; background: #34d399; }
+.vue-slot-card.nearly::after { background: #fbbf24; }
+.vue-slot-card.full { opacity: .35; pointer-events: none; }
+.vue-loading, .vue-error { padding: 1rem; color: #94a3b8; }
+.vue-error { color: #fca5a5; }
+.vue-quantity-heading { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid rgba(255,255,255,.1); }
+.vue-ticket-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; background: #0b1220; border: 1px solid rgba(255,255,255,.12); border-radius: 10px; padding: .7rem .8rem; margin-top: .55rem; }
+.vue-ticket-row strong, .vue-ticket-row small { display: block; }
+.vue-ticket-row strong { color: #f8fafc; font-size: .8rem; }
+.vue-ticket-row small { color: #94a3b8; font-size: .68rem; }
+.vue-quantity { display: flex; align-items: center; gap: .6rem; }
+.vue-quantity button { width: 32px; height: 32px; border: 0; border-radius: 8px; background: #1e293b; color: #f8fafc; font-size: 1.05rem; }
+.vue-quantity b { min-width: 16px; text-align: center; color: #f8fafc; }
+.vue-next-row { display: flex; justify-content: flex-end; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,.1); }
+.booking-summary-card > h5 { display: none; }
+.booking-summary-heading { display: flex; align-items: center; gap: .5rem; color: #f8fafc; border-bottom: 1px solid rgba(255,255,255,.12); padding-bottom: .8rem; margin-bottom: 1rem; }
+.booking-summary-heading i { color: #00e5ff; }
+.booking-summary-badge { margin-left: auto; color: #00e5ff; border: 1px solid rgba(0,229,255,.35); border-radius: 4px; padding: .2rem .4rem; font: 700 .58rem/1 monospace; }
+.booking-summary-meta { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin: 1rem 0; }
+.booking-summary-meta > div { background: #0b1220; border: 1px solid rgba(255,255,255,.1); border-radius: 10px; padding: .65rem; }
+.booking-summary-meta small { display: block; color: #94a3b8; font-size: .68rem; margin-bottom: .2rem; }
+.booking-summary-meta strong { display: block; color: #00e5ff; font-size: .75rem; }
+.booking-summary-game { display: none !important; }
+.booking-summary-experience { margin: .75rem 0 1rem; }
+.booking-summary-experience small { display: block; color: #94a3b8; font-size: .7rem; margin-bottom: .2rem; }
+.booking-summary-experience strong { color: #f8fafc; font-size: .8rem; }
+.booking-summary-card #summary-ticket-list { color: #cbd5e1; font-size: .78rem; border-bottom: 1px solid rgba(255,255,255,.1); padding-bottom: .8rem; }
+.booking-summary-card #summary-ticket-list:empty::before { content: 'Chưa chọn vé'; color: #64748b; }
+.booking-summary-card .text-muted { color: #94a3b8 !important; }
+.booking-summary-card #temp-total, .booking-summary-card #final-total { color: #f8fafc !important; }
+.booking-deposit-row { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .6rem .7rem; margin-bottom: 1rem; border-radius: 8px; background: rgba(16,185,129,.12); border: 1px solid rgba(16,185,129,.3); color: #34d399; font-size: .7rem; }
+.booking-deposit-row strong { color: #34d399; white-space: nowrap; }
+.booking-summary-subtotal,
+.booking-summary-coupon,
+.booking-summary-submit { display: none !important; }
+.booking-payment-submit { margin-top: .75rem; }
+.booking-stage-card #booking_date { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.date-choice-list { display: grid; grid-template-columns: repeat(6, 1fr); gap: .5rem; margin-top: .5rem; }
+.date-choice, .slot-choice { background: #0b1220; border: 1px solid rgba(255,255,255,.12); border-radius: 10px; color: #cbd5e1; cursor: pointer; transition: .18s ease; }
+.date-choice { min-height: 62px; padding: .45rem .25rem; text-align: center; }
+.date-choice small, .slot-choice small { display: block; color: #94a3b8; font-size: .65rem; }
+.date-choice strong { display: block; color: #f8fafc; font-size: .8rem; }
+.date-choice:hover, .date-choice.selected, .slot-choice:hover, .slot-choice.selected { border-color: #00e5ff; background: rgba(0,184,212,.16); color: #00e5ff; }
+.date-choice.selected strong, .slot-choice.selected strong { color: #00e5ff; }
+.slot-choice-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin-top: .5rem; }
+.slot-choice { position: relative; padding: .55rem .65rem; text-align: left; }
+.slot-choice strong { display: block; color: #f8fafc; font-size: .82rem; }
+.slot-choice::after { content: ''; position: absolute; top: .55rem; right: .55rem; width: 7px; height: 7px; border-radius: 50%; background: #34d399; }
+.slot-choice.nearly::after { background: #fbbf24; }
+.slot-choice.full { opacity: .35; pointer-events: none; }
+.quantity-control { display: flex; align-items: center; gap: .45rem; }
+.quantity-control button { width: 34px; height: 34px; border: 0; border-radius: 8px; background: #1e293b; color: #e2e8f0; font-size: 1.1rem; }
+.quantity-control input { width: 42px !important; text-align: center; padding: .35rem !important; background: transparent !important; color: #f8fafc !important; border: 0 !important; font-weight: 800; }
+@media (max-width: 767.98px) {
+    .booking-progress { justify-content: flex-start; overflow-x: auto; padding-bottom: .25rem; }
+    .booking-progress-item:not(:last-child)::after { width: 12px; }
+    .booking-progress-item { font-size: .7rem; }
+}
+
+/* --------------------------------------------------------------------------
    8. WISHLIST
    -------------------------------------------------------------------------- */
 .btn-wishlist {
@@ -565,7 +888,7 @@ body.admin-body { background-color: #eef2f7 !important; }
     position: sticky; top: 0;
 }
 .sidebar-brand h3 {
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Be Vietnam Pro', sans-serif;
     color: #64b5f6; text-transform: uppercase;
     margin: 22px 0; text-align: center;
     font-size: 1rem; font-weight: 800; letter-spacing: 2px;
@@ -762,8 +1085,8 @@ body.dark-mode.high-contrast {
         gap: 0 !important;
     }
     .holomia-navbar .nav-link {
-        padding: 0.5rem 0.75rem !important;
-        font-size: 0.9rem !important;
+        padding: 0.5rem 0 !important;
+        font-size: 0.875rem !important;
     }
     .holomia-navbar .btn-user {
         padding: 0.4rem 0.9rem;
@@ -822,3 +1145,134 @@ body.dark-mode.high-contrast {
 
     .voucher-left { flex: 0 0 120px; }
 }
+
+/* ==========================================================================
+   20. TYPE, BUTTON & SPACING SCALE — đồng bộ với Holomia-website
+   ========================================================================== */
+:root {
+    --font-sans: 'Be Vietnam Pro', 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-display: 'Plus Jakarta Sans', 'Be Vietnam Pro', system-ui, sans-serif;
+    --text-xs: .75rem;    /* 12px */
+    --text-sm: .875rem;   /* 14px */
+    --text-base: 1rem;    /* 16px */
+}
+
+body { font-size: var(--text-base); line-height: 1.5; }
+
+/* Headings */
+h1, h2, h3, h4, h5, h6, .card-title { font-family: var(--font-display); }
+h1, h2 { font-weight: 800; letter-spacing: -.025em; line-height: 1.15; }
+h1 { font-size: clamp(2.25rem, 5vw, 3rem); }
+h2 { font-size: clamp(1.875rem, 3.5vw, 2.25rem); }
+h3 { font-size: 1.5rem; }
+h4 { font-size: 1.25rem; }
+h5 { font-size: 1.125rem; }
+h6 { font-size: 1rem; }
+.lead { font-size: 1.125rem; font-weight: 500; line-height: 1.55; }
+small, .small { font-size: var(--text-sm); }
+
+/* Buttons: body .btn để thắng cả các trang nạp style.css trước Bootstrap */
+body .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    font-family: var(--font-sans);
+    font-size: var(--text-sm) !important;
+    font-weight: 600 !important;
+    line-height: 1.25rem;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+    padding: .625rem 1.25rem !important;
+    border-width: 1px !important;
+    border-radius: var(--radius-sm) !important;
+}
+body .btn.btn-lg, body .btn.py-3 {
+    font-size: var(--text-base) !important;
+    font-weight: 700 !important;
+    line-height: 1.5rem;
+    padding: .875rem 1.5rem !important;
+}
+body .btn.btn-sm { font-size: var(--text-xs) !important; padding: .375rem .75rem !important; }
+body .btn > i[class*="me-"] { margin-right: 0 !important; }
+body .btn > i[class*="ms-"] { margin-left: 0 !important; }
+body .btn.d-none { display: none !important; }
+body .btn.d-block { display: flex !important; }
+.btn-outline-secondary { border: 1px solid rgba(255,255,255,.3) !important; }
+.btn-primary, .btn-info { border: 1px solid transparent !important; }
+.btn-primary:hover, .btn-info:hover { transform: none; }
+
+/* Forms */
+body .form-control, body .form-select {
+    font-size: var(--text-sm);
+    line-height: 1.25rem;
+    padding: .625rem .875rem;
+    border-radius: var(--radius-sm);
+}
+body .form-select { padding-right: 2.5rem; }
+body .form-control-lg, body .form-select-lg { font-size: var(--text-base); padding-top: .75rem; padding-bottom: .75rem; }
+.form-label { font-size: var(--text-sm); font-weight: 600; letter-spacing: 0; margin-bottom: .375rem; }
+
+/* Small UI text: tối thiểu 12px */
+.dropdown-item { font-size: var(--text-sm); padding: .625rem .875rem; }
+.card-title { font-size: 1rem !important; }
+.card-body p.small, .card-body .text-muted { font-size: var(--text-sm) !important; }
+.card-body small, .card-body span.small,
+.featured-filters button, .featured-selection-status,
+.booking-progress, .vue-step-heading p, .vue-label, .vue-slot-title small, .vue-slot-title em,
+.vue-date-card small, .vue-slot-card small, .vue-ticket-row small,
+.booking-summary-meta small, .booking-summary-experience small, .booking-deposit-row,
+.date-choice small, .slot-choice small { font-size: var(--text-xs) !important; }
+.featured-location-picker label, .vue-date-card strong, .vue-slot-card strong, .vue-slot-title,
+.vue-ticket-row strong, .booking-summary-meta strong, .booking-summary-experience strong,
+.booking-summary-card #summary-ticket-list, .date-choice strong, .slot-choice strong { font-size: var(--text-sm) !important; }
+.featured-filters { gap: .5rem; }
+.featured-filters button { font-weight: 600; padding: .375rem .875rem; border-radius: var(--radius-sm); }
+
+/* Layout rhythm */
+.container { padding-left: 24px !important; padding-right: 24px !important; }
+.container { max-width: min(100%, 1200px); }
+.section-padding { padding-top: 80px; padding-bottom: 80px; }
+.home-hero .home-hero-title {
+    font-size: clamp(2.25rem, 5vw, 3.625rem);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -.025em !important;
+}
+.home-hero .home-hero-copy { font-size: 1.125rem !important; margin-bottom: 1.5rem !important; }
+.featured-picker-heading h2 { font-size: 1.25rem; letter-spacing: 0; }
+.home-hero-content { padding: 0 24px 0 max(24px, calc((100vw - 1200px) / 2 + 24px)); }
+.featured-game-card[role="link"]:hover, .featured-game-card:focus-visible { border-color: #00e5ff !important; outline: none; }
+.holomia-home #list-games .card-game .card-body .mt-auto:last-child { margin-bottom: 0 !important; }
+
+/* Bước 4: cửa sổ xác nhận đặt suất & thanh toán */
+body.checkout-modal-open { overflow: hidden; }
+body.checkout-modal-open::before { content: ''; position: fixed; inset: 0; background: rgba(0,0,0,.78); z-index: 1055; }
+.checkout-modal-header { display: none; }
+#booking-layout .booking-input-card.checkout-modal { position: fixed; inset: 0; margin: auto !important; width: min(512px, calc(100% - 24px)); height: fit-content; max-height: calc(100vh - 24px); overflow-y: auto; z-index: 1060; padding: 1.5rem !important; background: #111827 !important; color: #cbd5e1; transform: none !important; }
+.checkout-modal .checkout-modal-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0 -1.5rem 1.25rem; padding: 0 1.5rem 1rem; border-bottom: 1px solid rgba(255,255,255,.1); }
+.checkout-modal-header h5 { margin: 0; color: #f8fafc; font-size: 1.05rem; font-weight: 700; }
+.checkout-modal-header i { color: #00e5ff; margin-right: .4rem; }
+.checkout-modal .form-label { color: #94a3b8 !important; font-size: .75rem; margin-bottom: .35rem; }
+.checkout-modal .form-control { background: #0b1220 !important; color: #f8fafc !important; border: 1px solid rgba(255,255,255,.15) !important; border-radius: 10px; font-size: .875rem; }
+.checkout-modal .form-control:focus { border-color: #00e5ff !important; box-shadow: none; }
+.checkout-modal .booking-payment-card { border: 0 !important; margin-top: 1rem; }
+.pay-options { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.pay-option-wide, #cod-warning { grid-column: 1 / -1; }
+.pay-option label { display: block; height: 100%; padding: .7rem .75rem; border: 1px solid rgba(255,255,255,.15); border-radius: 10px; background: #0b1220; cursor: pointer; }
+.pay-option strong { display: block; color: #f8fafc; font-size: .8rem; }
+.pay-option small { display: block; color: #94a3b8; font-size: .7rem; }
+.pay-option input:checked + label { border-color: #00e5ff; background: rgba(0,184,212,.16); }
+.pay-option input:checked + label small { color: #00e5ff; }
+.pay-option input:focus-visible + label { outline: 2px solid #00e5ff; outline-offset: 2px; }
+.pay-option input:disabled + label { opacity: .45; cursor: not-allowed; }
+.vietqr-panel { display: none; align-items: center; gap: 1rem; margin-top: 1rem; padding: 1rem; border-radius: 12px; background: #fff; color: #334155; font-size: .75rem; }
+.booking-payment-card:has(#banking:checked) .vietqr-panel { display: flex; }
+.vietqr-panel strong { display: block; color: #1e293b; }
+.vietqr-panel b { color: #059669; font-size: .85rem; }
+.vietqr-panel small { display: block; color: #64748b; }
+.vietqr-icon { flex: 0 0 96px; height: 96px; display: grid; place-items: center; border: 1px solid #cbd5e1; border-radius: 10px; background: #f1f5f9; color: #0f172a; font-size: 4rem; }
+.vietqr-brand { color: #1d4ed8; font-weight: 800; }
+.checkout-modal .booking-payment-submit { margin-top: 1rem; padding: .75rem; border: 0; border-radius: 10px; background: #00b8d4; color: #07111f; font-weight: 700; }
+.checkout-modal .booking-payment-submit:disabled { opacity: .5; }
+.featured-game-card .btn-wishlist, .featured-game-card .position-relative > a.badge { z-index: 3; }

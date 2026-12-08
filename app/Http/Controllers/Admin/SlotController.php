@@ -78,11 +78,14 @@ class SlotController extends Controller
 
         // 2. Lấy location_id từ Ticket (eager load để tránh N+1 và null)
         $ticket = Ticket::with('locations')->find($request->ticket_id);
-        $locationId = $ticket->locations->first()->id ?? null;
+        $location = $ticket->locations->first();
+        $locationId = $location?->id;
 
         if (!$locationId) {
             return back()->with('error', 'Vé này chưa được gán cơ sở. Vui lòng cập nhật vé trước!');
         }
+
+        $inventoryCapacity = max(1, (int) ($location->total_devices ?? 20));
 
         TimeSlot::create([
             'ticket_id'  => $request->ticket_id,
@@ -90,7 +93,7 @@ class SlotController extends Controller
             'date'       => $request->date,
             'start_time' => $startTime,
             'end_time'   => $endTime,
-            'capacity'   => $request->capacity,
+            'capacity'   => $inventoryCapacity,
             'status'     => 'open' // SỬA 'available' THÀNH 'open'
         ]);
 
@@ -110,10 +113,13 @@ class SlotController extends Controller
             return back()->with('error', 'Giờ bắt đầu phải nhỏ hơn giờ kết thúc!');
         }
 
+        $location = \App\Models\Location::find($slot->location_id);
+        $inventoryCapacity = max((int) $slot->booked_count, (int) ($location->total_devices ?? 20), 1);
+
         $slot->update([
             'start_time' => $startTime,
             'end_time'   => $endTime,
-            'capacity'   => $request->capacity,
+            'capacity'   => $inventoryCapacity,
         ]);
 
         // Cập nhật lại status theo sức chứa mới
@@ -184,7 +190,12 @@ class SlotController extends Controller
             $currentDate = $dateObj->format('Y-m-d');
 
             foreach ($tickets as $ticket) {
-                $locationId = $ticket->locations->first()->id ?? 1;
+                $location = $ticket->locations->first();
+                $locationId = $location?->id;
+                $inventoryCapacity = max(1, (int) ($location->total_devices ?? 20));
+                if (!$locationId) {
+                    continue;
+                }
                 $baseDuration = (int)$ticket->duration > 0 ? (int)$ticket->duration : 60;
 
                 // Làm tròn lên số tận 0 hoặc 5 TIẾP THEO
@@ -212,7 +223,7 @@ class SlotController extends Controller
                             'date'        => $currentDate,
                             'start_time'  => $startTime,
                             'end_time'    => $endTime,
-                            'capacity'    => 15,
+                            'capacity'    => $inventoryCapacity,
                             'status'      => 'open',
                             'created_at'  => now(),
                             'updated_at'  => now()

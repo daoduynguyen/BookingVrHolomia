@@ -31,4 +31,9 @@ return [
     'login_to_save_favorite' => 'Vui lòng đăng nhập để lưu danh sách yêu thích!',
     'login_now'         => 'Đăng nhập ngay',
     'added_to_favorite' => 'Đã thêm vào yêu thích',
+    'picker_title' => 'Chọn nội dung trò chơi VR',
+    'picker_hint' => 'Mỗi lượt chơi kéo dài 30 phút đã bao gồm hướng dẫn thiết bị.',
+    'default_desc' => 'Trải nghiệm thực tế ảo nhập vai cùng hướng dẫn viên.',
+    'add_to_cart' => 'Thêm vào giỏ',
+    'removed_from_favorite' => 'Đã xóa khỏi yêu thích',
 ];

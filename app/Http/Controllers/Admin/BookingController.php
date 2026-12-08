@@ -21,7 +21,8 @@ class BookingController extends Controller
         $now = \Carbon\Carbon::now();
         
         // Tối ưu: Chỉ check những đơn mà Admin này có quyền quản lý
-        $ordersToCheckQuery = Order::with('slot')->whereIn('status', ['paid', 'pending']);
+        // Đơn đã check-in là đã sử dụng, không được chuyển thành hết hạn
+        $ordersToCheckQuery = Order::with('slot')->whereIn('status', ['paid', 'pending'])->whereNull('checkin_at');
         if ($user->role !== 'super_admin' && $user->location_id) {
             $ordersToCheckQuery->where('location_id', $user->location_id);
         }
@@ -33,7 +34,8 @@ class BookingController extends Controller
                 $playDate = \Carbon\Carbon::parse($o->booking_date)->format('Y-m-d');
                 $playTime = \Carbon\Carbon::parse($playDate . ' ' . $o->slot->start_time);
                 
-                if ($now->greaterThan($playTime)) {
+                // Cho trễ 15 phút, cùng quy định với check-in tại POS
+                if ($now->greaterThan($playTime->addMinutes(15))) {
                     $o->status = 'expired';
                     $o->save();
                 }
@@ -41,7 +43,7 @@ class BookingController extends Controller
         }
 
         // 2. KHỞI TẠO QUERY LẤY DỮ LIỆU VÀ LỌC
-        $query = Order::with('orderItems');
+        $query = Order::with(['details.ticket', 'slot.ticket', 'location', 'user']);
 
         //  LOGIC PHÂN QUYỀN CƠ SỞ: 
         // Nếu không phải Sếp tổng (super_admin) VÀ có gắn location_id -> Chỉ lấy đơn của cơ sở đó
@@ -53,9 +55,34 @@ class BookingController extends Controller
             $query->where('status', $request->status);
         }
 
-        $bookings = $query->latest()->paginate(10);
+        // Khoảng ngày được chuyển sang từ trang thống kê
+        $range = \App\Support\DateRange::fromRequest($request);
+        if ($range) {
+            $query->whereBetween('created_at', $range);
+        }
 
-        return view('admin.bookings.index', compact('bookings'));
+        // Đã sử dụng: đã check-in tại quầy hoặc được chuyển sang Hoàn thành
+        if ($request->usage === 'used') {
+            $query->where(fn ($q) => $q->whereNotNull('checkin_at')->orWhere('status', 'completed'));
+        } elseif ($request->usage === 'unused') {
+            $query->whereNull('checkin_at')->whereIn('status', ['paid', 'pending', 'expired']);
+        }
+
+        // Xem các đơn tạo nên "Doanh thu vé" trên Dashboard: cùng điều kiện với AdminController::index
+        $revenueSummary = null;
+        if ($request->boolean('revenue')) {
+            $query->where('status', 'paid');
+            $revenueSummary = [
+                'count' => (clone $query)->count(),
+                'total' => (clone $query)->sum('total_amount'),
+                'methods' => (clone $query)->selectRaw('payment_method, COUNT(*) as orders, SUM(total_amount) as total')
+                    ->groupBy('payment_method')->get(),
+            ];
+        }
+
+        $bookings = $query->latest()->paginate(10)->withQueryString();
+
+        return view('admin.bookings.index', compact('bookings', 'revenueSummary', 'range'));
     }
 
     // 2. Cập nhật trạng thái

@@ -1,4 +1,4 @@
-artisan er<?php
+<?php
 
 return [
     'page_title' => 'मेरी प्रोफ़ाइल - Holomia VR',

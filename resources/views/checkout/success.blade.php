@@ -11,10 +11,10 @@
     <title>Đặt vé thành công - Holomia VR</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-    <link href="https://fonts.googleapis.com/css2?family={{ $langConfig['font'] }}&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family={{ $langConfig['font'] }}&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link href="{{ asset('css/style.css') }}" rel="stylesheet">
     <style>
-        body { font-family: {{ $langConfig['font_family'] }}; }
+        body { font-family: {!! $langConfig['font_family'] !!}; }
         .success-icon-ring {
             width: 120px; height: 120px; border-radius: 50%;
             background: linear-gradient(135deg, #d1fae5, #a7f3d0);
@@ -54,7 +54,7 @@
                 <div class="success-icon-ring">
                     <i class="bi bi-check-lg text-success" style="font-size: 3.2rem;"></i>
                 </div>
-                <h2 class="fw-bold mb-2" style="font-family:'Orbitron',sans-serif; font-size:1.6rem;">🎉 Đặt vé thành công!</h2>
+                <h2 class="fw-bold mb-2" style="font-family:'Plus Jakarta Sans', 'Be Vietnam Pro', sans-serif; font-size:1.6rem;">🎉 Đặt vé thành công!</h2>
                 <p class="text-white-50 mb-0">Cảm ơn bạn đã tin tưởng <strong class="text-info">Holomia VR</strong></p>
             </div>
 
